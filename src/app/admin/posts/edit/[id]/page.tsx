@@ -333,6 +333,7 @@ export default function EditPostPage() {
     if (mediaLibraryMode === "featured") {
       setFeaturedImage(url);
     } else {
+      restoreSelection(); // Restore cursor to where it was
       editorRef.current?.focus();
       const idStr = `img-${Date.now()}`;
       document.execCommand("insertHTML", false, `<img id="${idStr}" src="${url}" class="wp-editor-image aligncenter" style="max-width:100%; height:auto;" />`);
@@ -515,7 +516,15 @@ export default function EditPostPage() {
 
           <div className={styles.wpEditorWrap}>
             <div className={styles.wpEditorTop}>
-              <button type="button" className={styles.wpMediaBtn} onClick={insertImage}>
+              <button 
+                type="button" 
+                className={styles.wpMediaBtn} 
+                onMouseDown={e => {
+                  e.preventDefault();
+                  saveSelection();
+                  insertImage();
+                }}
+              >
                 <span className={styles.wpMediaIcon}>📷</span> Add Media
               </button>
               <button type="button" className={styles.wpMediaBtn} onClick={insertTable} style={{ marginLeft: 5 }}>

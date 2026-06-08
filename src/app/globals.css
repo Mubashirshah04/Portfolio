@@ -16,6 +16,13 @@
   --primary-hover: #2563eb;
   --secondary-color: #8b5cf6; /* Purple Accent */
   
+  /* Category specific text colors for Light Mode */
+  --scholarship-text: #1d4ed8;
+  --earning-text: #047857;
+  --creator-text: #6d28d9;
+  --tools-text: #0e7490;
+  --news-text: #b91c1c;
+  
   --border-color: #e2e8f0;
   
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
@@ -41,6 +48,13 @@
   --primary-color: #3b82f6;
   --primary-hover: #60a5fa;
   --secondary-color: #a78bfa;
+  
+  /* Category specific text colors for Dark Mode */
+  --scholarship-text: #60a5fa;
+  --earning-text: #34d399;
+  --creator-text: #c084fc;
+  --tools-text: #22d3ee;
+  --news-text: #f87171;
   
   --border-color: #1f2937;
   

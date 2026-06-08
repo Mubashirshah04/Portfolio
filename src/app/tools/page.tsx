@@ -6,6 +6,7 @@ const toolCategories = [
     title: "Image Tools",
     icon: "📸",
     tools: [
+      { name: "Background Remover", slug: "remove-background", desc: "Remove background from images online for free instantly." },
       { name: "Image Compressor", slug: "image-compressor", desc: "Reduce image file size without losing quality." },
       { name: "Image Resizer", slug: "image-resizer", desc: "Change dimensions of your images easily." },
       { name: "Bulk Resizer", slug: "bulk-image-resizer", desc: "Resize multiple images at once." },

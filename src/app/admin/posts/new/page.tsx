@@ -468,7 +468,15 @@ export default function CreatePostPage() {
           <div className={styles.wpEditorWrap}>
             {/* Top bar */}
             <div className={styles.wpEditorTop}>
-              <button type="button" className={styles.wpMediaBtn} onClick={insertImage}>
+              <button 
+                type="button" 
+                className={styles.wpMediaBtn} 
+                onMouseDown={e => {
+                  e.preventDefault();
+                  saveSelection();
+                  insertImage();
+                }}
+              >
                 <span className={styles.wpMediaIcon}>📷</span> Add Media
               </button>
               <button type="button" className={styles.wpMediaBtn} onClick={insertTable} style={{ marginLeft: 5 }}>
