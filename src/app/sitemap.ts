@@ -1,12 +1,16 @@
 import { MetadataRoute } from "next";
-import { createClient } from "@/utils/supabase/server";
+import { createClient } from "@supabase/supabase-js";
+
+export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = "https://shahinsights.com";
   
-  // Use a try-catch to prevent build failures if Supabase isn't configured or tables don't exist
   try {
-    const supabase = await createClient();
+    const supabase = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+    );
 
     // Fetch all posts
     const { data: posts } = await supabase
@@ -20,7 +24,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .select("slug, created_at");
 
     // Fetch all custom pages
-    const { data: pages } = await supabase
+    const { data: dbPages } = await supabase
       .from("pages")
       .select("slug, updated_at")
       .eq("status", "published");
@@ -29,67 +33,47 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${baseUrl}/blog/${post.slug}`,
       lastModified: new Date(post.updated_at || post.created_at || new Date()),
       changeFrequency: "weekly" as const,
-      priority: 0.8,
+      priority: 0.9,
     }));
 
     const categoryUrls = (categories || []).map((cat) => ({
       url: `${baseUrl}/category/${cat.slug}`,
       lastModified: new Date(cat.created_at || new Date()),
       changeFrequency: "weekly" as const,
-      priority: 0.6,
+      priority: 0.7,
     }));
 
-    const pageUrls = (pages || []).map((page) => ({
+    const dbPageUrls = (dbPages || []).map((page) => ({
       url: `${baseUrl}/${page.slug}`,
       lastModified: new Date(page.updated_at || new Date()),
       changeFrequency: "monthly" as const,
-      priority: 0.5,
+      priority: 0.8,
     }));
 
-    return [
-      {
-        url: baseUrl,
-        lastModified: new Date(),
-        changeFrequency: "daily",
-        priority: 1,
-      },
-      {
-        url: `${baseUrl}/about`,
-        lastModified: new Date(),
-        changeFrequency: "monthly",
-        priority: 0.8,
-      },
-      {
-        url: `${baseUrl}/contact`,
-        lastModified: new Date(),
-        changeFrequency: "monthly",
-        priority: 0.8,
-      },
-      ...postUrls,
-      ...categoryUrls,
-      ...pageUrls,
-    ];
+    // Static Routes
+    const staticRoutes = [
+      "",
+      "/about",
+      "/contact",
+      "/privacy",
+      "/terms",
+      "/disclaimer",
+    ].map((route) => ({
+      url: `${baseUrl}${route}`,
+      lastModified: new Date(),
+      changeFrequency: route === "" ? ("daily" as const) : ("monthly" as const),
+      priority: route === "" ? 1 : 0.8,
+    }));
+
+    return [...staticRoutes, ...postUrls, ...categoryUrls, ...dbPageUrls];
   } catch (error) {
     console.error("Error generating sitemap:", error);
-    // Fallback to static URLs if DB fetch fails
     return [
       {
         url: baseUrl,
         lastModified: new Date(),
         changeFrequency: "daily",
         priority: 1,
-      },
-      {
-        url: `${baseUrl}/about`,
-        lastModified: new Date(),
-        changeFrequency: "monthly",
-        priority: 0.8,
-      },
-      {
-        url: `${baseUrl}/contact`,
-        lastModified: new Date(),
-        changeFrequency: "monthly",
-        priority: 0.8,
       },
     ];
   }

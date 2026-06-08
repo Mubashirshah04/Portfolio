@@ -5,61 +5,46 @@ export default function ContactPage() {
   return (
     <div className={styles.container}>
       <header className={styles.header}>
-        <h1 className={styles.title}>Get In Touch</h1>
-        <p className={styles.subtitle}>Have a question, partnership proposal, or just want to say hi? We'd love to hear from you.</p>
+        <h1 className={styles.title}>Contact Us</h1>
+        <h2 className={styles.subtitle} style={{ fontSize: '1.5rem', fontWeight: 600, color: 'var(--text-main)', marginTop: '0.5rem' }}>Get In Touch</h2>
+        <p className={styles.subtitle}>Have a question, partnership proposal, or just want to say hi? Feel free to reach out.</p>
       </header>
 
       <div className={styles.grid}>
         <div className={styles.contactInfo}>
           <div className={styles.infoCard}>
-            <span className={styles.icon}>✉️</span>
+            <span className={styles.icon}>✉️ Email</span>
             <div>
-              <h3>Email Us</h3>
               <p>For inquiries, partnerships, or support:</p>
-              <p><strong>mubashirshah4112@gmail.com</strong></p>
+              <p style={{ marginTop: '0.5rem' }}><strong style={{ color: 'var(--primary-color)', fontSize: '1.1rem' }}>📧 mubashirshah4112@gmail.com</strong></p>
             </div>
           </div>
 
-          <div className={styles.infoCard}>
-            <span className={styles.icon}>🏢</span>
+          <div className={styles.infoCard} style={{ background: 'var(--bg-surface-hover)', border: '1px solid var(--border-color)' }}>
+            <span className={styles.icon}>💬 Quick Response</span>
             <div>
-              <h3>Visit Us</h3>
-              <p><strong>Shah Insights HQ</strong><br />Islamabad, Pakistan</p>
-            </div>
-          </div>
-          
-          <div className={styles.infoCard}>
-            <span className={styles.icon}>📱</span>
-            <div>
-              <h3>Follow Us</h3>
-              <div className={styles.socialLinks}>
-                <a href="#">Twitter/X</a> • <a href="#">LinkedIn</a> • <a href="#">Instagram</a>
-              </div>
+              <p>We usually reply within <strong>24–48 hours</strong>.</p>
             </div>
           </div>
         </div>
 
         <div className={styles.formContainer}>
-          <h2 className={styles.formTitle}>Send a Message</h2>
+          <h2 className={styles.formTitle}>📩 Send a Message</h2>
+          <p className={styles.text} style={{ marginBottom: '2rem', opacity: 0.8 }}>You can also send us a message using the form below:</p>
           <form className={styles.form}>
             <div className={styles.formGroup}>
               <label htmlFor="name" className={styles.label}>Full Name</label>
-              <input type="text" id="name" className={styles.input} placeholder="John Doe" required />
+              <input type="text" id="name" className={styles.input} placeholder="Your Name" required />
             </div>
             
             <div className={styles.formGroup}>
               <label htmlFor="email" className={styles.label}>Email Address</label>
-              <input type="email" id="email" className={styles.input} placeholder="you@email.com" required />
+              <input type="email" id="email" className={styles.input} placeholder="Your Email" required />
             </div>
             
             <div className={styles.formGroup}>
               <label htmlFor="subject" className={styles.label}>Subject</label>
-              <select id="subject" className={styles.select}>
-                <option value="general">General Inquiry</option>
-                <option value="editorial">Editorial / Write for Us</option>
-                <option value="partnership">Partnerships & Advertising</option>
-                <option value="support">Technical Support</option>
-              </select>
+              <input type="text" id="subject" className={styles.input} placeholder="Message Subject" required />
             </div>
 
             <div className={styles.formGroup}>

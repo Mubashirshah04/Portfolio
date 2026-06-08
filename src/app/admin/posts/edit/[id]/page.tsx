@@ -178,6 +178,54 @@ export default function EditPostPage() {
     updateWordCount();
   }, []);
 
+  const [isFormatting, setIsFormatting] = useState(false);
+  const [includeImages, setIncludeImages] = useState(false);
+
+  const handleAiFormat = async () => {
+    const currentContent = activeTab === "visual" 
+      ? (editorRef.current?.innerHTML || "") 
+      : textContent;
+
+    if (!currentContent.trim()) {
+      alert("Pehle kuch content likhain!");
+      return;
+    }
+
+    setIsFormatting(true);
+    setNotice("🤖 AI Formatting your article...");
+
+    try {
+      const response = await fetch("/api/ai/format", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content: currentContent, title, includeImages }),
+      });
+
+      const data = await response.json();
+
+      if (data.error) {
+        throw new Error(data.error);
+      }
+
+      if (activeTab === "visual") {
+        if (editorRef.current) {
+          editorRef.current.innerHTML = data.formattedHtml;
+          setEditorHtml(data.formattedHtml);
+        }
+      } else {
+        setTextContent(data.formattedHtml);
+      }
+      
+      setNotice("✅ AI Formatting complete!");
+      updateWordCount();
+    } catch (error: any) {
+      console.error(error);
+      setNotice(`❌ AI Error: ${error.message}`);
+    } finally {
+      setIsFormatting(false);
+    }
+  };
+
   const updateWordCount = () => {
     const text = editorRef.current?.innerText || "";
     setWordCount(text.trim() ? text.trim().split(/\s+/).length : 0);
@@ -473,6 +521,24 @@ export default function EditPostPage() {
               <button type="button" className={styles.wpMediaBtn} onClick={insertTable} style={{ marginLeft: 5 }}>
                 <span className={styles.wpMediaIcon}>📊</span> Add Table
               </button>
+              <button 
+                type="button" 
+                className={`${styles.wpMediaBtn} ${styles.aiBtn}`} 
+                onClick={handleAiFormat} 
+                disabled={isFormatting}
+                style={{ marginLeft: 5 }}
+              >
+                <span className={styles.wpMediaIcon}>✨</span> {isFormatting ? "Formatting..." : "AI Auto-Format"}
+              </button>
+              <label style={{ fontSize: 12, marginLeft: 10, display: 'inline-flex', alignItems: 'center', cursor: 'pointer', color: '#4338ca', fontWeight: 600 }}>
+                <input 
+                  type="checkbox" 
+                  checked={includeImages} 
+                  onChange={(e) => setIncludeImages(e.target.checked)}
+                  style={{ marginRight: 5 }}
+                />
+                Add AI Images
+              </label>
               <div className={styles.wpEditorTabs}>
                 <button
                   type="button"

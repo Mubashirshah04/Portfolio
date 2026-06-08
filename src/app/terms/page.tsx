@@ -11,29 +11,32 @@ export default function TermsPage() {
       <div className={styles.content}>
         <section className={styles.section}>
           <p className={styles.text}>
-            Welcome to <strong>Shah Insights</strong>. By accessing and using this website, you agree to comply with the following terms and conditions. If you do not agree, please do not use our website.
+            Welcome to <strong>Shah Insights</strong> (https://shahinsights.com). By accessing and using this website, you agree to comply with the following terms and conditions. If you do not agree, please do not use this website.
           </p>
         </section>
 
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>📌 Use of Website</h2>
           <p className={styles.text}>
-            All content provided on Shah Insights is for informational and educational purposes only. You agree to use this website only for lawful purposes and not to:
+            All content provided on Shah Insights is for informational and educational purposes only.
+          </p>
+          <p className={styles.text}>
+            By using this website, you agree not to:
           </p>
           <ul className={styles.list}>
             <li>Violate any laws or regulations</li>
-            <li>Copy or reuse content without permission</li>
-            <li>Attempt to harm or disrupt the website</li>
+            <li>Copy, reproduce, or reuse content without permission</li>
+            <li>Attempt to harm, hack, or disrupt the website</li>
           </ul>
         </section>
 
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>📚 Content Accuracy</h2>
           <p className={styles.text}>
-            We aim to provide accurate and up-to-date information. However:
+            We strive to provide accurate and up-to-date information. However:
           </p>
           <ul className={styles.list}>
-            <li>We do not guarantee that all content is 100% complete or error-free</li>
+            <li>We do not guarantee that all content is complete or error-free</li>
             <li>Information may change over time</li>
             <li>Users should verify important details independently</li>
           </ul>
@@ -42,53 +45,60 @@ export default function TermsPage() {
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>💰 Financial & Earning Disclaimer</h2>
           <p className={styles.text}>
-            Some content on this website may include Finance updates, Online earning methods, or Investment-related information. 
-            <strong> This content is not financial advice.</strong>
+            Some content may include topics related to online earning, finance, or digital tools.
           </p>
           <p className={styles.text}>
-            We are not responsible for any financial losses or decisions made based on our content. Always do your own research before making any financial decision.
+            This content is for informational purposes only and should not be considered financial advice.
+          </p>
+          <p className={styles.text}>
+            We are not responsible for any financial decisions or losses based on the information provided. Always do your own research.
           </p>
         </section>
 
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>🔗 External Links</h2>
           <p className={styles.text}>
-            Our website may contain links to third-party websites. We do not control or take responsibility for their content. Visiting external links is at your own risk.
+            Our website may contain links to third-party websites. We do not control or take responsibility for the content, policies, or practices of these external websites. Visiting them is at your own risk.
           </p>
         </section>
 
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>📢 Advertisements</h2>
           <p className={styles.text}>
-            Shah Insights may display ads through third-party networks such as Google AdSense. Ads may be personalized based on user activity. We are not responsible for the content of advertisements.
+            Shah Insights may display advertisements through third-party networks such as Google AdSense. These ads may be personalized based on user activity. We are not responsible for the content of third-party advertisements.
           </p>
         </section>
 
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>©️ Intellectual Property</h2>
           <p className={styles.text}>
-            All content on this website, including text, images, and design, is the property of Shah Insights unless stated otherwise. You may not copy, reproduce, or distribute content without permission.
+            All content on this website, including text, images, and design, is the property of Shah Insights unless otherwise stated. You may not copy, reproduce, or distribute any content without written permission.
           </p>
         </section>
 
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>⚠️ Limitation of Liability</h2>
           <p className={styles.text}>
-            We are not liable for any losses or damages from using this website, errors or omissions in content, or temporary unavailability of the website.
+            We are not liable for:
           </p>
+          <ul className={styles.list}>
+            <li>Any losses or damages from using this website</li>
+            <li>Errors or omissions in content</li>
+            <li>Temporary unavailability of the website</li>
+          </ul>
         </section>
 
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>🔄 Changes to Terms</h2>
           <p className={styles.text}>
-            We may update these Terms and Services at any time without prior notice. Users are encouraged to review this page regularly.
+            We may update these Terms & Services at any time without prior notice. Users are encouraged to review this page regularly.
           </p>
         </section>
 
         <div className={styles.contactBox}>
           <h2 className={styles.sectionTitle} style={{ justifyContent: 'center' }}>📬 Contact Us</h2>
           <p className={styles.text}>
-            If you have any questions regarding these terms, you can contact us:
+            If you have any questions regarding these terms, you can contact us at:
             <span className={styles.email}>mubashirshah4112@gmail.com</span>
           </p>
         </div>

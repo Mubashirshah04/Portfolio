@@ -3,6 +3,7 @@ import styles from "./page.module.css";
 import { createClient } from "@/utils/supabase/server";
 import { notFound } from "next/navigation";
 import { CommentForm } from "@/components/CommentForm";
+import { ShareButtons } from "@/components/ShareButtons";
 
 import { marked } from "marked";
 
@@ -15,8 +16,19 @@ marked.setOptions({
 // Full markdown renderer using marked library
 function renderContent(content: string) {
   if (!content) return null;
-  const html = marked.parse(content) as string;
-  return <div className="prose-content" dangerouslySetInnerHTML={{ __html: html }} />;
+  
+  // Pre-process content to preserve multiple newlines/gaps
+  // Handling both \n and \r\n, and ensuring triple or more newlines are preserved as gaps
+  const processedContent = content.replace(/(\r\n|\n){3,}/g, '\n\n&nbsp;\n\n');
+
+  const renderer = new marked.Renderer();
+  renderer.heading = ({ text, depth }) => {
+    const id = text.toLowerCase().replace(/[^\w ]+/g, '').replace(/ +/g, '-');
+    return `<h${depth} id="${id}">${text}</h${depth}>`;
+  };
+
+  const html = marked.parse(processedContent, { renderer }) as string;
+  return <div className={styles.articleProse + " prose-content"} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -60,10 +72,16 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     .is("parent_id", null)
     .limit(10);
 
-  // 3. Related posts (You may also like)
-  const relatedPosts = (allPublished || [])
+  // 3. You May Also Like (Mixed Category + Recent)
+  const categoryPosts = (allPublished || [])
     .filter(p => p.id !== post.id && p.category === post.category)
-    .slice(0, 3);
+    .slice(0, 2); // Take 2 from same category
+  
+  const otherRecent = (allPublished || [])
+    .filter(p => p.id !== post.id && !categoryPosts.find(cp => cp.id === p.id))
+    .slice(0, 4 - categoryPosts.length); // Fill the rest with recent ones
+  
+  const mixedPosts = [...categoryPosts, ...otherRecent];
 
   // 4. Fetch approved comments
   const { data: comments } = await supabase
@@ -78,15 +96,48 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
   const DEFAULT_IMAGE = "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=1200";
 
+  // TOC Extraction for Markdown
+  const extractHeadings = (content: string) => {
+    const headings: { id: string; text: string; level: number }[] = [];
+    const mdHeadingRegex = /^(#{2,3})\s+(.*)$/gm;
+    let match;
+    while ((match = mdHeadingRegex.exec(content)) !== null) {
+      const level = match[1].length;
+      // Strip all HTML tags from the heading text for TOC display
+      const text = match[2].trim().replace(/<[^>]*>?/gm, ''); 
+      const id = text.toLowerCase().replace(/[^\w ]+/g, '').replace(/ +/g, '-');
+      headings.push({ id, text, level });
+    }
+    return headings;
+  };
+
+  const headings = extractHeadings(post.content || "");
+
+  // Reading Time Estimation
+  const wordsPerMinute = 225;
+  const noOfWords = (post.content || "").split(/\s/g).length;
+  const minutes = Math.ceil(noOfWords / wordsPerMinute);
+  const readingTime = `${minutes} min read`;
+
   return (
     <article className={styles.postWrapper}>
       {/* 1. Header Section */}
       <header className={styles.postHeader}>
         <div className={styles.headerContainer}>
           {post.category && (
-            <span className={styles.categoryLabel}>{post.category}</span>
+            <span className={styles.categoryLabel}>✨ {post.category}</span>
           )}
           <h1 className={styles.mainTitle}>{post.title}</h1>
+          <div className={styles.postMeta}>
+            <div className={`${styles.authorGroup} ${styles.hideMobile}`}>
+              <div className={styles.avatarMini}>A</div>
+              <span>By Admin</span>
+            </div>
+            <span className={`${styles.metaDivider} ${styles.hideMobile}`}></span>
+            <span>📅 {formatDate(post.created_at)}</span>
+            <span className={`${styles.metaDivider} ${styles.hideMobile}`}></span>
+            <span className={styles.hideMobile}>⏱️ {readingTime}</span>
+          </div>
         </div>
       </header>
 
@@ -101,18 +152,21 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
       {/* 3. Main Content Area */}
       <div className={styles.contentGrid}>
-        {/* Left Side: Social Sticky */}
-        <aside className={styles.socialSidebar}>
-          <div className={styles.socialSticky}>
-             <button className={styles.socialIcon} title="Share on X">𝕏</button>
-             <button className={styles.socialIcon} title="Share on Facebook">f</button>
-             <button className={styles.socialIcon} title="Share on LinkedIn">in</button>
-             <button className={styles.socialIcon} title="Copy Link">🔗</button>
-          </div>
-        </aside>
-
         {/* Center: Article Body */}
         <main className={styles.mainArticle}>
+          {headings.length > 0 && (
+            <div className={styles.tocBox}>
+              <h4 className={styles.tocTitle}>📌 In This Article</h4>
+              <ul className={styles.tocList}>
+                {headings.map((h, i) => (
+                  <li key={i} className={h.level === 3 ? styles.tocSubItem : styles.tocItem}>
+                    <a href={`#${h.id}`}>{h.text}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           <div className={styles.articleProse}>
             {renderContent(post.content || "")}
           </div>
@@ -121,7 +175,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           {post.tags && post.tags.length > 0 && (
             <div className={styles.postTags}>
               {post.tags.map((tag: string) => (
-                <span key={tag} className={styles.tagItem}>#{tag}</span>
+                <span key={tag} className={styles.tagItem}># {tag}</span>
               ))}
             </div>
           )}
@@ -130,7 +184,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           <section className={styles.commentSectionWrapper}>
             <div className={styles.commentsList}>
                <h3 className={styles.commentHeading}>
-                 {comments && comments.length > 0 ? `${comments.length} Comments` : "Comments"}
+                 💬 {comments && comments.length > 0 ? `${comments.length} Comments` : "Comments"}
                </h3>
                
                {comments && comments.length > 0 ? (
@@ -164,14 +218,20 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         {/* Right Side: Sidebar Widgets */}
         <aside className={styles.sidebarWidgets}>
           <div className={styles.widget}>
-            <h3 className={styles.widgetHeader}>Trending Now</h3>
+            <h3 className={styles.widgetHeader}>🔥 Trending Now</h3>
             <div className={styles.trendingPosts}>
               {trendingPosts.length > 0 ? trendingPosts.map((rp, i) => (
                 <Link key={rp.id} href={`/blog/${rp.slug}`} className={styles.trendingCard}>
-                  <span className={styles.trendingId}>0{i + 1}</span>
+                  <div className={styles.trendingImageSmall}>
+                    <img 
+                      src={rp.featured_image || DEFAULT_IMAGE} 
+                      alt={rp.title} 
+                      className={styles.trendingThumbSmall}
+                    />
+                  </div>
                   <div className={styles.trendingDetails}>
                     <h4>{rp.title}</h4>
-                    <span>{formatDate(rp.created_at)}</span>
+                    <span>📅 {formatDate(rp.created_at)}</span>
                   </div>
                 </Link>
               )) : <p>No trending posts yet.</p>}
@@ -179,16 +239,16 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           </div>
 
           <div className={styles.widget}>
-             <h3 className={styles.widgetHeader}>Newsletter</h3>
+             <h3 className={styles.widgetHeader}>📩 Newsletter</h3>
              <div className={styles.newsletterBox}>
                 <p>Get the best stories delivered directly to your inbox weekly.</p>
                 <input type="email" placeholder="Enter your email" className={styles.newsletterInput} />
-                <button className={styles.newsletterBtn}>Subscribe</button>
+                <button className={styles.newsletterBtn}>Subscribe Now</button>
              </div>
           </div>
 
           <div className={styles.widget}>
-             <h3 className={styles.widgetHeader}>Categories</h3>
+             <h3 className={styles.widgetHeader}>📂 Categories</h3>
              <div className={styles.catGrid}>
                 {sidebarCats && sidebarCats.length > 0 ? sidebarCats.map(c => (
                   <Link key={c.slug} href={`/category/${c.slug}`} className={styles.catLink}>{c.name}</Link>
@@ -196,6 +256,50 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                   <Link key={c} href={`/category/${c.toLowerCase()}`} className={styles.catLink}>{c}</Link>
                 ))}
              </div>
+          </div>
+
+          <div className={`${styles.widget} ${styles.toolsWidget}`}>
+            <h3 className={styles.widgetHeader}>🛠️ Featured Tools</h3>
+            <div className={styles.toolsList}>
+              <Link href="/tools/youtube-thumbnail-downloader" className={styles.toolItem}>
+                <div className={styles.toolIconWrap}>🎬</div>
+                <div className={styles.toolInfo}>
+                  <h4>YouTube Thumbnail Downloader</h4>
+                  <p>Download high-quality thumbnails</p>
+                </div>
+              </Link>
+              <Link href="/tools/youtube-tag-generator" className={styles.toolItem}>
+                <div className={styles.toolIconWrap}>🏷️</div>
+                <div className={styles.toolInfo}>
+                  <h4>YouTube Tag Generator</h4>
+                  <p>Generate viral SEO tags</p>
+                </div>
+              </Link>
+              <Link href="/tools/bulk-image-converter" className={styles.toolItem}>
+                <div className={styles.toolIconWrap}>🔄</div>
+                <div className={styles.toolInfo}>
+                  <h4>Bulk Image Converter</h4>
+                  <p>Convert multiple images fast</p>
+                </div>
+              </Link>
+              <Link href="/tools/bulk-image-resizer" className={styles.toolItem}>
+                <div className={styles.toolIconWrap}>📐</div>
+                <div className={styles.toolInfo}>
+                  <h4>Bulk Image Resizer</h4>
+                  <p>Resize images in batches</p>
+                </div>
+              </Link>
+              <Link href="/tools/image-compressor" className={styles.toolItem}>
+                <div className={styles.toolIconWrap}>🗜️</div>
+                <div className={styles.toolInfo}>
+                  <h4>Image Compressor</h4>
+                  <p>Compress images for web</p>
+                </div>
+              </Link>
+            </div>
+            <Link href="/tools" className={styles.exploreToolsBtn}>
+              Explore More Tools &rarr;
+            </Link>
           </div>
         </aside>
       </div>
@@ -206,18 +310,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
            <span>You May Also Like</span>
         </div>
         <div className={styles.recentGrid}>
-           {relatedPosts.length > 0 ? relatedPosts.map(rp => (
-             <Link key={rp.id} href={`/blog/${rp.slug}`} className={styles.recentCard}>
-                <div className={styles.recentImgWrap}>
-                   <img src={rp.featured_image || DEFAULT_IMAGE} alt={rp.title} />
-                </div>
-                <div className={styles.recentContent}>
-                   <span className={styles.recentCat}>{rp.category || "General"}</span>
-                   <h4>{rp.title}</h4>
-                   <span className={styles.recentDate}>{formatDate(rp.created_at)}</span>
-                </div>
-             </Link>
-           )) : (allPublished || []).slice(0, 3).map(rp => (
+           {mixedPosts.map(rp => (
              <Link key={rp.id} href={`/blog/${rp.slug}`} className={styles.recentCard}>
                 <div className={styles.recentImgWrap}>
                    <img src={rp.featured_image || DEFAULT_IMAGE} alt={rp.title} />

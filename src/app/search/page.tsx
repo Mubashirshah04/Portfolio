@@ -1,26 +1,56 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import styles from "./page.module.css";
+import { createClient } from "@/utils/supabase/client";
 
-// Mock database search function
-const searchPosts = (query: string) => {
-  if (!query) return [];
-  const q = query.toLowerCase();
-  const allPosts = [
-    { id: 1, title: "The Future of AI: How Agents Will Reshape Web Development by 2030", excerpt: "Discover the revolutionary impact of autonomous AI agents on the software engineering landscape.", category: "AI Tools", image: "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=600", slug: "future-of-ai-agents" },
-    { id: 2, title: "Top 10 Crypto Projects to Watch Before the Next Halving", excerpt: "An in-depth analysis of the most promising cryptocurrency projects.", category: "Crypto", image: "https://images.unsplash.com/photo-1518546305927-5a555bb7020d?q=80&w=600", slug: "top-10-crypto-projects" },
-    { id: 3, title: "Mastering Personal Finance: The 50/30/20 Rule", excerpt: "A beginner-friendly guide to managing your personal wealth effectively.", category: "Finance", image: "https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?q=80&w=600", slug: "mastering-personal-finance" },
-  ];
-  return allPosts.filter(post => post.title.toLowerCase().includes(q) || post.excerpt.toLowerCase().includes(q) || post.category.toLowerCase().includes(q));
+type Post = {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string;
+  featured_image: string;
+  category: string;
 };
 
 function SearchContent() {
   const searchParams = useSearchParams();
   const query = searchParams.get("q") || "";
-  const results = searchPosts(query);
+  const [results, setResults] = useState<Post[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const performSearch = async () => {
+      if (!query) {
+        setResults([]);
+        return;
+      }
+      
+      setLoading(true);
+      const supabase = createClient();
+      
+      // Real Supabase search logic
+      const { data, error } = await supabase
+        .from("posts")
+        .select("id, title, slug, excerpt, featured_image, category")
+        .eq("status", "published")
+        .or(`title.ilike.%${query}%,excerpt.ilike.%${query}%,category.ilike.%${query}%`)
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        console.error("Search error:", error);
+      } else {
+        setResults(data || []);
+      }
+      setLoading(false);
+    };
+
+    performSearch();
+  }, [query]);
+
+  const DEFAULT_IMAGE = "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=600";
 
   return (
     <div className={styles.container}>
@@ -42,15 +72,17 @@ function SearchContent() {
         </form>
       </header>
 
-      {query && results.length > 0 ? (
+      {loading ? (
+        <div className={styles.loading}>Searching...</div>
+      ) : query && results.length > 0 ? (
         <div className={styles.resultsGrid}>
           {results.map(post => (
             <Link href={`/blog/${post.slug}`} key={post.id} className={styles.card}>
               <div className={styles.imageWrapper}>
-                <img src={post.image} alt={post.title} className={styles.image} />
+                <img src={post.featured_image || DEFAULT_IMAGE} alt={post.title} className={styles.image} />
               </div>
               <div className={styles.content}>
-                <span className={styles.categoryBadge}>{post.category}</span>
+                <span className={styles.categoryBadge}>{post.category || "General"}</span>
                 <h2 className={styles.postTitle}>{post.title}</h2>
                 <p className={styles.postExcerpt}>{post.excerpt}</p>
                 <span className={styles.readMore}>Read Article &rarr;</span>

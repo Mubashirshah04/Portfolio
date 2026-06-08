@@ -1,0 +1,146 @@
+.toolBox {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  padding: 2.5rem;
+  box-shadow: var(--shadow-lg);
+}
+
+.textarea {
+  width: 100%;
+  padding: 1.5rem;
+  background: var(--bg-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 1rem;
+  resize: vertical;
+  margin-bottom: 1.5rem;
+  outline: none;
+}
+
+.textarea:focus {
+  border-color: var(--primary-color);
+}
+
+.actionBtn {
+  background: var(--primary-color);
+  color: white;
+  width: 100%;
+  padding: 1.2rem;
+  border-radius: var(--radius-md);
+  font-weight: 700;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: transform 0.2s;
+  margin-bottom: 2rem;
+}
+
+.resultBox {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  background: rgba(255, 255, 255, 0.03);
+  padding: 2rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-color);
+}
+
+.scoreCircle {
+  min-width: 100px;
+  height: 100px;
+  border: 6px solid var(--primary-color);
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.scoreNum {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.scoreLabel {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.scoreInfo h3 {
+  font-size: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.scoreInfo p {
+  color: var(--text-muted);
+  font-size: 1rem;
+}
+
+/* SEO Content Styles */
+.seoContent {
+  margin-top: 5rem;
+  color: var(--text-main);
+}
+
+.seoContent h2 {
+  font-size: 2.5rem;
+  font-weight: 800;
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.contentBox {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border-color);
+  padding: 3rem;
+  border-radius: var(--radius-xl);
+  margin-bottom: 3rem;
+}
+
+.contentBox h3 {
+  font-size: 1.75rem;
+  margin-bottom: 1.5rem;
+  color: var(--primary-color);
+}
+
+.contentBox ol, .contentBox ul {
+  padding-left: 1.5rem;
+  display: flex; flex-direction: column; gap: 1rem;
+}
+
+.faqSection {
+  margin-top: 5rem;
+  padding-top: 4rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.faqSection h3 {
+  font-size: 2rem;
+  margin-bottom: 3rem;
+  text-align: center;
+}
+
+.faqItem {
+  margin-bottom: 2.5rem;
+}
+
+.faqItem h4 {
+  font-size: 1.2rem;
+  margin-bottom: 0.75rem;
+  color: var(--text-main);
+}
+
+.faqItem p {
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+
+@media (max-width: 768px) {
+  .resultBox { flex-direction: column; text-align: center; }
+  .toolBox { padding: 1.5rem; }
+  .contentBox { padding: 1.5rem; }
+}

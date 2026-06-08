@@ -360,6 +360,8 @@
     font-size: 1.1rem;
     border-radius: var(--radius-md);
     flex-shrink: 0;
+    position: relative;
+    z-index: 10000;
   }
 
   .themeToggle {

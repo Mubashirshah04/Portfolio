@@ -1,7 +1,8 @@
-"use client"; // AdSense Optimized Focus
-
+"use client";
+import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import { useTheme } from "./ThemeProvider";
 import styles from "./Navbar.module.css";
 import { createClient } from "@/utils/supabase/client";
@@ -15,11 +16,17 @@ type Category = {
 };
 
 export function Navbar() {
+  const pathname = usePathname();
   const { theme, toggleTheme } = useTheme();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // Close mobile menu on route change
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -31,25 +38,16 @@ export function Navbar() {
 
       if (!data) return;
 
-      // Hardcoded manual override for focused categories
-      const focusSlugs = ['online-earning', 'ai-tools', 'mobile-apps'];
-      const filteredData = data.filter(c => 
-        focusSlugs.includes(c.slug.toLowerCase()) || 
-        (c.parent_id && data.find(p => p.id === c.parent_id && focusSlugs.includes(p.slug.toLowerCase())))
-      );
-
-      // Build parent -> children tree
-      const parents = filteredData.filter(c => !c.parent_id);
+      const parents = data.filter(c => !c.parent_id);
       const tree = parents.map(parent => ({
         ...parent,
-        subcategories: filteredData.filter(c => c.parent_id === parent.id),
+        subcategories: data.filter(c => c.parent_id === parent.id),
       }));
       setCategories(tree);
     };
     fetchCategories();
   }, []);
 
-  // Close dropdown on outside click
   useEffect(() => {
     const handler = (e: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
@@ -65,11 +63,19 @@ export function Navbar() {
       <div className={styles.container}>
         <div className={styles.logoAndNav}>
           <Link href="/" className={styles.logo}>
-            <img src="/logo.png" alt="Shah Insights Logo" className={styles.logoImg} />
+            <Image 
+              src="/logo.png" 
+              alt="Shah Insights - Digital Guide" 
+              className={styles.logoImg} 
+              width={160}
+              height={40}
+              priority
+            />
           </Link>
 
           <nav className={`${styles.nav} ${isMobileMenuOpen ? styles.mobileOpen : ""}`} ref={dropdownRef}>
             <Link href="/" className={styles.navLink}>Home</Link>
+            <Link href="/tools" className={styles.navLink}>Tools</Link>
 
             {categories.map(cat => (
               <div
@@ -101,7 +107,7 @@ export function Navbar() {
                         <Link
                           key={sub.id}
                           href={`/category/${sub.slug}`}
-                          className={styles.megaMenuItem}
+                           className={styles.megaMenuItem}
                           onClick={() => setOpenDropdown(null)}
                         >
                           {sub.name}
@@ -137,7 +143,7 @@ export function Navbar() {
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             aria-label="Toggle Menu"
           >
-            {isMobileMenuOpen ? "✕" : "☰"}
+            {isMobileMenuOpen ? <CloseIcon /> : <MenuIcon />}
           </button>
         </div>
       </div>
@@ -177,3 +183,23 @@ function SunIcon() {
     </svg>
   );
 }
+
+function MenuIcon() {
+  return (
+    <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  );
+}
+
+function CloseIcon() {
+  return (
+    <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+      <line x1="18" y1="6" x2="6" y2="18"></line>
+      <line x1="6" y1="6" x2="18" y2="18"></line>
+    </svg>
+  );
+}
+
