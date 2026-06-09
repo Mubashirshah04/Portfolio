@@ -1,3 +1,5 @@
+import { getToolSchema } from "@/utils/getToolSchema";
+import JsonLd from "@/components/JsonLd";
 import { Metadata } from "next";
 import AgeCalculatorClient from "./AgeCalculatorClient";
 
@@ -13,5 +15,14 @@ export const metadata: Metadata = {
 };
 
 export default function AgeCalculatorPage() {
-  return <AgeCalculatorClient />;
+  const schemas = getToolSchema("age-calculator");
+
+  return (
+    <>
+      {schemas && schemas.map((schema, i) => (
+        <JsonLd key={i} schema={schema} />
+      ))}
+      <AgeCalculatorClient />
+    </>
+  );
 }

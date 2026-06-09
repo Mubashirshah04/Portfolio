@@ -1,3 +1,5 @@
+import { getToolSchema } from "@/utils/getToolSchema";
+import JsonLd from "@/components/JsonLd";
 import { Metadata } from "next";
 import JpgToWebpClient from "./JpgToWebpClient";
 
@@ -13,5 +15,14 @@ export const metadata: Metadata = {
 };
 
 export default function JpgToWebpPage() {
-  return <JpgToWebpClient />;
+  const schemas = getToolSchema("jpg-to-webp");
+
+  return (
+    <>
+      {schemas && schemas.map((schema, i) => (
+        <JsonLd key={i} schema={schema} />
+      ))}
+      <JpgToWebpClient />
+    </>
+  );
 }

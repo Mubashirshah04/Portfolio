@@ -1,5 +1,6 @@
 import { MetadataRoute } from "next";
 import { createClient } from "@supabase/supabase-js";
+import { toolCategories } from "@/utils/toolsConfig";
 
 export const dynamic = "force-dynamic";
 
@@ -58,14 +59,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       "/privacy",
       "/terms",
       "/disclaimer",
+      "/tools",
     ].map((route) => ({
       url: `${baseUrl}${route}`,
       lastModified: new Date(),
-      changeFrequency: route === "" ? ("daily" as const) : ("monthly" as const),
-      priority: route === "" ? 1 : 0.8,
+      changeFrequency: route === "" ? ("daily" as const) : route === "/tools" ? ("daily" as const) : ("monthly" as const),
+      priority: route === "" ? 1.0 : route === "/tools" ? 0.9 : 0.8,
     }));
 
-    return [...staticRoutes, ...postUrls, ...categoryUrls, ...dbPageUrls];
+    // Tool Routes
+    const toolUrls = toolCategories
+      .flatMap((cat) => cat.tools)
+      .map((tool) => ({
+        url: `${baseUrl}/tools/${tool.slug}`,
+        lastModified: new Date(),
+        changeFrequency: "weekly" as const,
+        priority: 0.8,
+      }));
+
+    return [...staticRoutes, ...toolUrls, ...postUrls, ...categoryUrls, ...dbPageUrls];
   } catch (error) {
     console.error("Error generating sitemap:", error);
     return [

@@ -1,3 +1,5 @@
+import { getToolSchema } from "@/utils/getToolSchema";
+import JsonLd from "@/components/JsonLd";
 import { Metadata } from "next";
 import TagGeneratorClient from "./TagGeneratorClient";
 
@@ -13,5 +15,14 @@ export const metadata: Metadata = {
 };
 
 export default function TagGeneratorPage() {
-  return <TagGeneratorClient />;
+  const schemas = getToolSchema("youtube-tag-generator");
+
+  return (
+    <>
+      {schemas && schemas.map((schema, i) => (
+        <JsonLd key={i} schema={schema} />
+      ))}
+      <TagGeneratorClient />
+    </>
+  );
 }

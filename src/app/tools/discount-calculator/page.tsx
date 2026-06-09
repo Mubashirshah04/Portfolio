@@ -1,3 +1,5 @@
+import { getToolSchema } from "@/utils/getToolSchema";
+import JsonLd from "@/components/JsonLd";
 import { Metadata } from "next";
 import DiscountCalculatorClient from "./DiscountCalculatorClient";
 
@@ -13,5 +15,14 @@ export const metadata: Metadata = {
 };
 
 export default function DiscountCalculatorPage() {
-  return <DiscountCalculatorClient />;
+  const schemas = getToolSchema("discount-calculator");
+
+  return (
+    <>
+      {schemas && schemas.map((schema, i) => (
+        <JsonLd key={i} schema={schema} />
+      ))}
+      <DiscountCalculatorClient />
+    </>
+  );
 }

@@ -1,3 +1,5 @@
+import { getToolSchema } from "@/utils/getToolSchema";
+import JsonLd from "@/components/JsonLd";
 import { Metadata } from "next";
 import RemoveBgClient from "./RemoveBgClient";
 
@@ -13,5 +15,14 @@ export const metadata: Metadata = {
 };
 
 export default function RemoveBgPage() {
-  return <RemoveBgClient />;
+  const schemas = getToolSchema("remove-background");
+
+  return (
+    <>
+      {schemas && schemas.map((schema, i) => (
+        <JsonLd key={i} schema={schema} />
+      ))}
+      <RemoveBgClient />
+    </>
+  );
 }

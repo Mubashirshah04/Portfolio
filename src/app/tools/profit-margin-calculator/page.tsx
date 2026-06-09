@@ -1,3 +1,5 @@
+import { getToolSchema } from "@/utils/getToolSchema";
+import JsonLd from "@/components/JsonLd";
 import { Metadata } from "next";
 import ProfitCalculatorClient from "./ProfitCalculatorClient";
 
@@ -13,5 +15,14 @@ export const metadata: Metadata = {
 };
 
 export default function ProfitCalculatorPage() {
-  return <ProfitCalculatorClient />;
+  const schemas = getToolSchema("profit-margin-calculator");
+
+  return (
+    <>
+      {schemas && schemas.map((schema, i) => (
+        <JsonLd key={i} schema={schema} />
+      ))}
+      <ProfitCalculatorClient />
+    </>
+  );
 }

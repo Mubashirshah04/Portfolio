@@ -1,3 +1,5 @@
+import { getToolSchema } from "@/utils/getToolSchema";
+import JsonLd from "@/components/JsonLd";
 import { Metadata } from "next";
 import JsonClient from "./JsonClient";
 
@@ -13,5 +15,14 @@ export const metadata: Metadata = {
 };
 
 export default function JsonPage() {
-  return <JsonClient />;
+  const schemas = getToolSchema("json-formatter");
+
+  return (
+    <>
+      {schemas && schemas.map((schema, i) => (
+        <JsonLd key={i} schema={schema} />
+      ))}
+      <JsonClient />
+    </>
+  );
 }

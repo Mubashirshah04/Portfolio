@@ -1,3 +1,5 @@
+import { getToolSchema } from "@/utils/getToolSchema";
+import JsonLd from "@/components/JsonLd";
 import { Metadata } from "next";
 import MergePdfWrapper from "./MergePdfWrapper";
 
@@ -8,5 +10,14 @@ export const metadata: Metadata = {
 };
 
 export default function MergePdfPage() {
-  return <MergePdfWrapper />;
+  const schemas = getToolSchema("merge-pdf");
+
+  return (
+    <>
+      {schemas && schemas.map((schema, i) => (
+        <JsonLd key={i} schema={schema} />
+      ))}
+      <MergePdfWrapper />
+    </>
+  );
 }

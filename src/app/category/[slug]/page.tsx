@@ -2,6 +2,31 @@ import Link from "next/link";
 import styles from "./page.module.css";
 import { createClient } from "@/utils/supabase/server";
 import { notFound } from "next/navigation";
+import { Metadata } from "next";
+
+export async function generateMetadata(
+  { params }: { params: Promise<{ slug: string }> }
+): Promise<Metadata> {
+  const { slug } = await params;
+  const supabase = await createClient();
+
+  const { data: category } = await supabase
+    .from("categories")
+    .select("name")
+    .eq("slug", slug)
+    .single();
+
+  if (!category) {
+    return {
+      title: "Category Not Found - Shah Insights",
+    };
+  }
+
+  return {
+    title: `${category.name} Articles & Guides - Shah Insights`,
+    description: `Read the latest, research-based guides and actionable articles about ${category.name} on Shah Insights. Discover digital skills and earning opportunities.`,
+  };
+}
 
 const DEFAULT_IMAGE = "https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=600";
 

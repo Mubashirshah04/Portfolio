@@ -1,3 +1,5 @@
+import { getToolSchema } from "@/utils/getToolSchema";
+import JsonLd from "@/components/JsonLd";
 import { Metadata } from "next";
 import EmiCalculatorClient from "./EmiCalculatorClient";
 
@@ -13,5 +15,14 @@ export const metadata: Metadata = {
 };
 
 export default function EmiCalculatorPage() {
-  return <EmiCalculatorClient />;
+  const schemas = getToolSchema("emi-calculator");
+
+  return (
+    <>
+      {schemas && schemas.map((schema, i) => (
+        <JsonLd key={i} schema={schema} />
+      ))}
+      <EmiCalculatorClient />
+    </>
+  );
 }

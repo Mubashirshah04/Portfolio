@@ -1,3 +1,5 @@
+import { getToolSchema } from "@/utils/getToolSchema";
+import JsonLd from "@/components/JsonLd";
 import { Metadata } from "next";
 import BulkResizerClient from "./BulkResizerClient";
 
@@ -13,5 +15,14 @@ export const metadata: Metadata = {
 };
 
 export default function BulkResizerPage() {
-  return <BulkResizerClient />;
+  const schemas = getToolSchema("bulk-image-resizer");
+
+  return (
+    <>
+      {schemas && schemas.map((schema, i) => (
+        <JsonLd key={i} schema={schema} />
+      ))}
+      <BulkResizerClient />
+    </>
+  );
 }

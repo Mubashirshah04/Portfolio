@@ -1,3 +1,5 @@
+import { getToolSchema } from "@/utils/getToolSchema";
+import JsonLd from "@/components/JsonLd";
 import { Metadata } from "next";
 import BulkConverterClient from "./BulkConverterClient";
 
@@ -13,5 +15,14 @@ export const metadata: Metadata = {
 };
 
 export default function BulkConverterPage() {
-  return <BulkConverterClient />;
+  const schemas = getToolSchema("bulk-image-converter");
+
+  return (
+    <>
+      {schemas && schemas.map((schema, i) => (
+        <JsonLd key={i} schema={schema} />
+      ))}
+      <BulkConverterClient />
+    </>
+  );
 }

@@ -1,3 +1,5 @@
+import { getToolSchema } from "@/utils/getToolSchema";
+import JsonLd from "@/components/JsonLd";
 import { Metadata } from "next";
 import ThumbnailClient from "./ThumbnailClient";
 
@@ -13,5 +15,14 @@ export const metadata: Metadata = {
 };
 
 export default function ThumbnailPage() {
-  return <ThumbnailClient />;
+  const schemas = getToolSchema("youtube-thumbnail-downloader");
+
+  return (
+    <>
+      {schemas && schemas.map((schema, i) => (
+        <JsonLd key={i} schema={schema} />
+      ))}
+      <ThumbnailClient />
+    </>
+  );
 }

@@ -1,3 +1,5 @@
+import { getToolSchema } from "@/utils/getToolSchema";
+import JsonLd from "@/components/JsonLd";
 import { Metadata } from "next";
 import TitleGeneratorClient from "./TitleGeneratorClient";
 
@@ -13,5 +15,14 @@ export const metadata: Metadata = {
 };
 
 export default function TitleGeneratorPage() {
-  return <TitleGeneratorClient />;
+  const schemas = getToolSchema("youtube-title-generator");
+
+  return (
+    <>
+      {schemas && schemas.map((schema, i) => (
+        <JsonLd key={i} schema={schema} />
+      ))}
+      <TitleGeneratorClient />
+    </>
+  );
 }

@@ -1,3 +1,5 @@
+import { getToolSchema } from "@/utils/getToolSchema";
+import JsonLd from "@/components/JsonLd";
 import { Metadata } from "next";
 import PngToJpgClient from "./PngToJpgClient";
 
@@ -13,5 +15,14 @@ export const metadata: Metadata = {
 };
 
 export default function PngToJpgPage() {
-  return <PngToJpgClient />;
+  const schemas = getToolSchema("png-to-jpg");
+
+  return (
+    <>
+      {schemas && schemas.map((schema, i) => (
+        <JsonLd key={i} schema={schema} />
+      ))}
+      <PngToJpgClient />
+    </>
+  );
 }

@@ -1,6 +1,40 @@
 import { createClient } from "@/utils/supabase/server";
 import { notFound } from "next/navigation";
 import styles from "./page.module.css";
+import { Metadata } from "next";
+
+export async function generateMetadata(
+  { params }: { params: Promise<{ slug: string }> }
+): Promise<Metadata> {
+  const { slug } = await params;
+  const supabase = await createClient();
+
+  const { data: page } = await supabase
+    .from("pages")
+    .select("title, content")
+    .eq("slug", slug)
+    .eq("status", "published")
+    .single();
+
+  if (!page) {
+    return {
+      title: "Page Not Found - Shah Insights",
+    };
+  }
+
+  const cleanDesc = page.content
+    ? page.content
+        .replace(/[#_*`~\[\]()\-]/g, "")
+        .replace(/\s+/g, " ")
+        .slice(0, 160)
+        .trim()
+    : `Read about ${page.title} on Shah Insights.`;
+
+  return {
+    title: `${page.title} - Shah Insights`,
+    description: cleanDesc,
+  };
+}
 
 // Reusing parser from blog posts
 function parseInline(text: string) {

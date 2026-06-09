@@ -1,3 +1,5 @@
+import { getToolSchema } from "@/utils/getToolSchema";
+import JsonLd from "@/components/JsonLd";
 import { Metadata } from "next";
 import CssBeautifierClient from "./CssBeautifierClient";
 
@@ -13,5 +15,14 @@ export const metadata: Metadata = {
 };
 
 export default function CssBeautifierPage() {
-  return <CssBeautifierClient />;
+  const schemas = getToolSchema("css-beautifier");
+
+  return (
+    <>
+      {schemas && schemas.map((schema, i) => (
+        <JsonLd key={i} schema={schema} />
+      ))}
+      <CssBeautifierClient />
+    </>
+  );
 }

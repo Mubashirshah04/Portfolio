@@ -1,3 +1,5 @@
+import { getToolSchema } from "@/utils/getToolSchema";
+import JsonLd from "@/components/JsonLd";
 import { Metadata } from "next";
 import ImageToPdfWrapper from "./ImageToPdfWrapper";
 
@@ -8,5 +10,14 @@ export const metadata: Metadata = {
 };
 
 export default function ImageToPdfPage() {
-  return <ImageToPdfWrapper />;
+  const schemas = getToolSchema("image-to-pdf");
+
+  return (
+    <>
+      {schemas && schemas.map((schema, i) => (
+        <JsonLd key={i} schema={schema} />
+      ))}
+      <ImageToPdfWrapper />
+    </>
+  );
 }

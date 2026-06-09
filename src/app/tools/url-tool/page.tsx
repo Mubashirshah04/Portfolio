@@ -1,3 +1,5 @@
+import { getToolSchema } from "@/utils/getToolSchema";
+import JsonLd from "@/components/JsonLd";
 import { Metadata } from "next";
 import UrlClient from "./UrlClient";
 
@@ -13,5 +15,14 @@ export const metadata: Metadata = {
 };
 
 export default function UrlPage() {
-  return <UrlClient />;
+  const schemas = getToolSchema("url-tool");
+
+  return (
+    <>
+      {schemas && schemas.map((schema, i) => (
+        <JsonLd key={i} schema={schema} />
+      ))}
+      <UrlClient />
+    </>
+  );
 }

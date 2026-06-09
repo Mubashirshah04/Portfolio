@@ -4,8 +4,59 @@ import { createClient } from "@/utils/supabase/server";
 import { notFound } from "next/navigation";
 import { CommentForm } from "@/components/CommentForm";
 import { ShareButtons } from "@/components/ShareButtons";
+import { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
+import { extractFAQsFromMarkdown } from "@/utils/markdownParser";
 
 import { marked } from "marked";
+
+export async function generateMetadata(
+  { params }: { params: Promise<{ slug: string }> }
+): Promise<Metadata> {
+  const { slug } = await params;
+  const supabase = await createClient();
+
+  const { data: post } = await supabase
+    .from("posts")
+    .select("title, excerpt, featured_image, tags, created_at")
+    .eq("slug", slug)
+    .single();
+
+  if (!post) {
+    return {
+      title: "Blog Post Not Found - Shah Insights",
+    };
+  }
+
+  const DEFAULT_IMAGE = "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=1200";
+  const desc = post.excerpt || `Read the latest article about ${post.title} on Shah Insights.`;
+
+  return {
+    title: `${post.title} - Shah Insights`,
+    description: desc,
+    keywords: post.tags ? post.tags.join(", ") : undefined,
+    openGraph: {
+      title: post.title,
+      description: desc,
+      images: [
+        {
+          url: post.featured_image || DEFAULT_IMAGE,
+          width: 1200,
+          height: 630,
+          alt: post.title,
+        },
+      ],
+      type: "article",
+      publishedTime: post.created_at,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description: desc,
+      images: [post.featured_image || DEFAULT_IMAGE],
+    },
+  };
+}
 
 // Enhanced renderer configuration
 marked.setOptions({
@@ -119,8 +170,53 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const minutes = Math.ceil(noOfWords / wordsPerMinute);
   const readingTime = `${minutes} min read`;
 
+  // BlogPosting Schema
+  const blogSchema = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": `https://shahinsights.com/blog/${post.slug}`
+    },
+    "headline": post.title,
+    "description": post.excerpt || post.title,
+    "image": post.featured_image || DEFAULT_IMAGE,
+    "datePublished": new Date(post.created_at).toISOString(),
+    "dateModified": post.updated_at ? new Date(post.updated_at).toISOString() : new Date(post.created_at).toISOString(),
+    "author": {
+      "@type": "Person",
+      "name": "Admin"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Shah Insights",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://shahinsights.com/icon.png"
+      }
+    }
+  };
+
+  // FAQ Schema from Markdown
+  const markdownFAQs = extractFAQsFromMarkdown(post.content || "");
+  const faqSchema = markdownFAQs.length > 0 ? {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": markdownFAQs.map(faq => ({
+      "@type": "Question",
+      "name": faq.q,
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": faq.a
+      }
+    }))
+  } : null;
+
   return (
-    <article className={styles.postWrapper}>
+    <>
+      <JsonLd schema={blogSchema} />
+      {faqSchema && <JsonLd schema={faqSchema} />}
+      <article className={styles.postWrapper}>
       {/* 1. Header Section */}
       <header className={styles.postHeader}>
         <div className={styles.headerContainer}>
@@ -325,5 +421,6 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         </div>
       </section>
     </article>
+    </>
   );
 }

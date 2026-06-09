@@ -1,3 +1,5 @@
+import { getToolSchema } from "@/utils/getToolSchema";
+import JsonLd from "@/components/JsonLd";
 import { Metadata } from "next";
 import DescriptionGeneratorClient from "./DescriptionGeneratorClient";
 
@@ -13,5 +15,14 @@ export const metadata: Metadata = {
 };
 
 export default function DescriptionGeneratorPage() {
-  return <DescriptionGeneratorClient />;
+  const schemas = getToolSchema("youtube-description-generator");
+
+  return (
+    <>
+      {schemas && schemas.map((schema, i) => (
+        <JsonLd key={i} schema={schema} />
+      ))}
+      <DescriptionGeneratorClient />
+    </>
+  );
 }

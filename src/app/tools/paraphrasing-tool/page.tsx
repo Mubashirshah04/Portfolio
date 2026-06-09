@@ -1,3 +1,5 @@
+import { getToolSchema } from "@/utils/getToolSchema";
+import JsonLd from "@/components/JsonLd";
 import { Metadata } from "next";
 import ParaphraserClient from "./ParaphraserClient";
 
@@ -13,5 +15,14 @@ export const metadata: Metadata = {
 };
 
 export default function ParaphrasingPage() {
-  return <ParaphraserClient />;
+  const schemas = getToolSchema("paraphrasing-tool");
+
+  return (
+    <>
+      {schemas && schemas.map((schema, i) => (
+        <JsonLd key={i} schema={schema} />
+      ))}
+      <ParaphraserClient />
+    </>
+  );
 }

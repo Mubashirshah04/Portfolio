@@ -1,3 +1,5 @@
+import { getToolSchema } from "@/utils/getToolSchema";
+import JsonLd from "@/components/JsonLd";
 import { Metadata } from "next";
 import Base64Client from "./Base64Client";
 
@@ -13,5 +15,14 @@ export const metadata: Metadata = {
 };
 
 export default function Base64Page() {
-  return <Base64Client />;
+  const schemas = getToolSchema("base64-tool");
+
+  return (
+    <>
+      {schemas && schemas.map((schema, i) => (
+        <JsonLd key={i} schema={schema} />
+      ))}
+      <Base64Client />
+    </>
+  );
 }

@@ -1,3 +1,5 @@
+import { getToolSchema } from "@/utils/getToolSchema";
+import JsonLd from "@/components/JsonLd";
 import { Metadata } from "next";
 import HtmlMinifierClient from "./HtmlMinifierClient";
 
@@ -13,5 +15,14 @@ export const metadata: Metadata = {
 };
 
 export default function HtmlMinifierPage() {
-  return <HtmlMinifierClient />;
+  const schemas = getToolSchema("html-minifier");
+
+  return (
+    <>
+      {schemas && schemas.map((schema, i) => (
+        <JsonLd key={i} schema={schema} />
+      ))}
+      <HtmlMinifierClient />
+    </>
+  );
 }
