@@ -108,8 +108,15 @@
 }
 
 @keyframes pulse {
-  0% { transform: scale(1); opacity: 0.1; }
-  100% { transform: scale(1.1); opacity: 0.2; }
+  0% {
+    transform: scale(1);
+    opacity: 0.1;
+  }
+
+  100% {
+    transform: scale(1.1);
+    opacity: 0.2;
+  }
 }
 
 .featuredCard {
@@ -168,7 +175,7 @@
   font-weight: 800;
   line-height: 1.25;
   margin: 0;
-  text-shadow: 0 2px 4px rgba(0,0,0,0.6);
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
   transition: color 0.3s;
 }
 
@@ -204,7 +211,7 @@
   line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 
 .trendingSidebar {
@@ -313,7 +320,8 @@
   overflow: hidden;
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
-  height: 100%;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .postCard:hover {
@@ -324,15 +332,15 @@
 
 .postImageWrapper {
   width: 100%;
-  aspect-ratio: 16/10;
+  aspect-ratio: 16/9;
   overflow: hidden;
   position: relative;
 }
 
 .postImage {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
   transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -371,6 +379,8 @@
   line-height: 1.3;
   margin: 0;
   transition: color 0.3s;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
 }
 
 .postCard:hover .postTitle {
@@ -402,7 +412,8 @@
   flex-direction: column;
   gap: 2rem;
   position: sticky;
-  top: 100px; /* Sticks on scroll */
+  top: 100px;
+  /* Sticks on scroll */
 }
 
 .categoriesWidget {
@@ -500,7 +511,7 @@
 .toolItem:hover {
   border-color: var(--primary-color);
   transform: translateX(5px);
-  box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
 }
 
 .toolIconWrap {
@@ -593,7 +604,8 @@
 
 @media (max-width: 1200px) {
   .postsGrid {
-    grid-template-columns: repeat(2, 1fr); /* 2 columns for better tablet UX */
+    grid-template-columns: repeat(2, 1fr);
+    /* 2 columns for better tablet UX */
   }
 }
 
@@ -632,12 +644,34 @@
   }
 
   /* Hide the 3rd post in category grids on mobile to keep layout compact */
-  .bentoGrid > *:nth-child(3) {
+  .bentoGrid>*:nth-child(3) {
     display: none !important;
   }
 
+  .bentoGrid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+  }
+
   .postsGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+  }
+
+
+  .postCardContent {
+    padding: 1.25rem;
+    gap: 0.5rem;
+  }
+
+  .postTitle {
+    font-size: 1.2rem;
+  }
+
+  .postExcerpt {
+    font-size: 0.85rem;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
   }
 }
 
@@ -655,8 +689,10 @@
 .pagination {
   display: flex;
   justify-content: center;
+  flex-wrap: wrap;
   gap: 0.5rem;
   margin-top: 2rem;
+  width: 100%;
 }
 
 .pageBtn {
@@ -815,18 +851,48 @@
   .toolsBentoGrid {
     grid-template-columns: repeat(2, 1fr);
   }
-  
-  .bentoGrid {
-    grid-template-columns: repeat(2, 1fr);
-  }
+
+  /* bentoGrid is 3 columns until max-width: 768px to align with 3 visible posts */
 }
 
 @media (max-width: 640px) {
   .toolsBentoGrid {
     grid-template-columns: 1fr;
   }
-  
+
   .bentoGrid {
     grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .postsGrid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+
+  .postCardContent {
+    padding: 1rem;
+    gap: 0.4rem;
+  }
+
+  .postTitle {
+    font-size: 1.1rem;
+    line-height: 1.35;
+  }
+
+  .categoryText {
+    font-size: 0.65rem;
+    padding: 0.2rem 0.5rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .postExcerpt {
+    display: none;
+  }
+
+  .postDate {
+    padding-top: 0.75rem;
+    margin-top: 0.5rem;
   }
 }
