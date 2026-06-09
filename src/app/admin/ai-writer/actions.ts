@@ -8,6 +8,7 @@ interface TrendItem {
   title: string;
   traffic: string;
   description: string;
+  pubDate: string;
   news: {
     title: string;
     snippet: string;
@@ -74,6 +75,9 @@ export async function fetchTrendingTopics(countryCode: string): Promise<{ succes
       const descMatch = itemContent.match(/<description>([\s\S]*?)<\/description>/);
       const description = descMatch ? descMatch[1].trim() : "";
 
+      const pubDateMatch = itemContent.match(/<pubDate>([\s\S]*?)<\/pubDate>/);
+      const pubDate = pubDateMatch ? pubDateMatch[1].trim() : "";
+
       const newsItems: { title: string; snippet: string; url: string; source: string }[] = [];
       const newsRegex = /<ht:news_item>([\s\S]*?)<\/ht:news_item>/g;
       let newsMatch;
@@ -116,6 +120,7 @@ export async function fetchTrendingTopics(countryCode: string): Promise<{ succes
           title: cleanXmlEntities(title),
           traffic: cleanXmlEntities(traffic),
           description: cleanXmlEntities(description),
+          pubDate: cleanXmlEntities(pubDate),
           news: newsItems,
         });
       }

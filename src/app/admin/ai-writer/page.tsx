@@ -10,6 +10,7 @@ interface TrendItem {
   title: string;
   traffic: string;
   description: string;
+  pubDate: string;
   news: {
     title: string;
     snippet: string;
@@ -27,6 +28,7 @@ interface Category {
 export default function AiWriterPage() {
   const supabase = createClient();
   const [country, setCountry] = useState("PK");
+  const [timeRange, setTimeRange] = useState("all");
   const [trends, setTrends] = useState<TrendItem[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [selectedTopic, setSelectedTopic] = useState<TrendItem | null>(null);
@@ -39,6 +41,36 @@ export default function AiWriterPage() {
   
   // Results
   const [result, setResult] = useState<{ success: boolean; postId?: string; error?: string; title?: string } | null>(null);
+
+  // Filter trends based on selected timeRange
+  const getFilteredTrends = () => {
+    if (!trends || trends.length === 0) return [];
+    if (timeRange === "all" || timeRange === "7d") {
+      return trends;
+    }
+
+    // Determine the reference time from the latest item in the feed to avoid system clock skew
+    const times = trends
+      .map(item => item.pubDate ? new Date(item.pubDate).getTime() : 0)
+      .filter(t => t > 0);
+    const referenceTime = times.length > 0 ? Math.max(...times) : Date.now();
+
+    let limitMs = 24 * 60 * 60 * 1000; // default 24h
+
+    if (timeRange === "4h") {
+      limitMs = 4 * 60 * 60 * 1000;
+    } else if (timeRange === "48h") {
+      limitMs = 48 * 60 * 60 * 1000;
+    }
+
+    return trends.filter(item => {
+      if (!item.pubDate) return true;
+      const pubTime = new Date(item.pubDate).getTime();
+      return (referenceTime - pubTime) <= limitMs;
+    });
+  };
+
+  const filteredTrends = getFilteredTrends();
 
   const countries = [
     { code: "PK", name: "Pakistan 🇵🇰" },
@@ -131,20 +163,38 @@ export default function AiWriterPage() {
         <div className={styles.card}>
           <h3>📈 Google Trends</h3>
           
-          <div className={styles.searchBar}>
-            <label style={{ fontSize: "13px", fontWeight: "600", color: "#475569" }}>Select Region</label>
-            <select
-              className={styles.input}
-              value={country}
-              onChange={(e) => setCountry(e.target.value)}
-              disabled={loadingTrends || isWriting}
-            >
-              {countries.map((c) => (
-                <option key={c.code} value={c.code}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
+          <div style={{ display: "flex", gap: "10px", marginBottom: "15px" }}>
+            <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: "4px" }}>
+              <label style={{ fontSize: "12px", fontWeight: "600", color: "#475569" }}>Select Region</label>
+              <select
+                className={styles.input}
+                value={country}
+                onChange={(e) => setCountry(e.target.value)}
+                disabled={loadingTrends || isWriting}
+              >
+                {countries.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            
+            <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: "4px" }}>
+              <label style={{ fontSize: "12px", fontWeight: "600", color: "#475569" }}>Time Filter</label>
+              <select
+                className={styles.input}
+                value={timeRange}
+                onChange={(e) => setTimeRange(e.target.value)}
+                disabled={loadingTrends || isWriting}
+              >
+                <option value="all">Started Trending</option>
+                <option value="4h">Past 4 hours</option>
+                <option value="24h">Past 24 hours</option>
+                <option value="48h">Past 48 hours</option>
+                <option value="7d">Past 7 days</option>
+              </select>
+            </div>
           </div>
 
           {loadingTrends ? (
@@ -154,7 +204,7 @@ export default function AiWriterPage() {
             </div>
           ) : (
             <div className={styles.topicList}>
-              {trends.map((item, idx) => (
+              {filteredTrends.length > 0 ? filteredTrends.map((item, idx) => (
                 <div
                   key={idx}
                   className={`${styles.topicCard} ${selectedTopic?.title === item.title ? styles.selected : ""}`}
@@ -170,7 +220,11 @@ export default function AiWriterPage() {
                     )}
                   </div>
                 </div>
-              ))}
+              )) : (
+                <div style={{ textAlign: "center", padding: "30px", color: "#64748b", fontSize: "13px" }}>
+                  No trends found for this time filter. Try a broader setting like "Past 24 hours" or "Started Trending".
+                </div>
+              )}
             </div>
           )}
         </div>
