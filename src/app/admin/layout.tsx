@@ -26,6 +26,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <div className={styles.wpSubMenu}>
             <Link href="/admin/posts" className={styles.wpSubNavLink}>All Posts</Link>
             <Link href="/admin/posts/new" className={styles.wpSubNavLink}>Add New Post</Link>
+            <Link href="/admin/ai-writer" className={styles.wpSubNavLink}>⚡ AI Trends Writer</Link>
             <Link href="/admin/categories" className={styles.wpSubNavLink}>Categories</Link>
             <Link href="/admin/tags" className={styles.wpSubNavLink}>Tags</Link>
           </div>

@@ -16,6 +16,7 @@ export default function ImageResizerClient() {
   const [preview, setPreview] = useState<string | null>(null);
   const [width, setWidth] = useState(1280);
   const [height, setHeight] = useState(720);
+  const [format, setFormat] = useState("image/jpeg");
   const [resized, setResized] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
 
@@ -46,7 +47,7 @@ export default function ImageResizerClient() {
       const ctx = canvas.getContext("2d");
       ctx?.drawImage(img, 0, 0, width, height);
       
-      const dataUrl = canvas.toDataURL("image/jpeg", 0.95);
+      const dataUrl = canvas.toDataURL(format, format === "image/jpeg" ? 0.95 : undefined);
       setResized(dataUrl);
       setIsProcessing(false);
     };
@@ -56,7 +57,8 @@ export default function ImageResizerClient() {
     if (!resized) return;
     const link = document.createElement("a");
     link.href = resized;
-    link.download = `resized-${width}x${height}.jpg`;
+    const extension = format === "image/png" ? "png" : format === "image/webp" ? "webp" : "jpg";
+    link.download = `resized-${width}x${height}.${extension}`;
     link.click();
   };
 
@@ -100,6 +102,14 @@ export default function ImageResizerClient() {
            <div className={toolStyles.configItem}>
               <label>Height (px)</label>
               <input type="number" value={height} onChange={(e) => setHeight(Number(e.target.value))} />
+           </div>
+           <div className={toolStyles.configItem}>
+              <label>Output Format</label>
+              <select value={format} onChange={(e) => setFormat(e.target.value)}>
+                <option value="image/jpeg">JPEG (.jpg)</option>
+                <option value="image/png">PNG (.png)</option>
+                <option value="image/webp">WebP (.webp)</option>
+              </select>
            </div>
         </div>
 
