@@ -9,6 +9,7 @@ type Category = {
   id: string;
   name: string;
   slug: string;
+  parent_id: string | null;
 };
 
 export function Footer() {
@@ -19,13 +20,13 @@ export function Footer() {
       const supabase = createClient();
       const { data } = await supabase
         .from("categories")
-        .select("id, name, slug")
+        .select("id, name, slug, parent_id")
         .order("sort_order", { ascending: true });
 
       if (data) {
-        const focusSlugs = ['online-earning', 'ai-tools', 'mobile-apps', 'govt-schemes-2026', 'scholarships-2026'];
-        const filtered = data.filter(c => focusSlugs.includes(c.slug.toLowerCase()));
-        setFooterCats(filtered);
+        // Render all parent categories in the footer dynamically
+        const parents = (data as Category[]).filter(c => !c.parent_id);
+        setFooterCats(parents);
       }
     };
     fetchCats();

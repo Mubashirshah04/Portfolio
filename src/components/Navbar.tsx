@@ -38,8 +38,20 @@ export function Navbar() {
 
       if (!data) return;
 
-      const parents = data.filter(c => !c.parent_id);
-      const tree = parents.map(parent => ({
+      // Exclude Scholarships & Govt Schemes from the Navbar header
+      const EXCLUDED_HEADER_SLUGS = ["scholarships-2026", "govt-schemes-2026"];
+      
+      const parents = data.filter(
+        c => !c.parent_id && !EXCLUDED_HEADER_SLUGS.includes(c.slug.toLowerCase())
+      );
+
+      // Limit Navbar header to show at most 7 parent categories dynamically.
+      // Since you currently have 5 (Creator News, News, AI Tools, Mobile Apps, Online Earning),
+      // adding 2 new categories from the website dashboard will automatically fill the slots in the header
+      // without needing to edit any code. Any 8th+ category will automatically go to the footer.
+      const headerParents = parents.slice(0, 7);
+
+      const tree = headerParents.map(parent => ({
         ...parent,
         subcategories: data.filter(c => c.parent_id === parent.id),
       }));
