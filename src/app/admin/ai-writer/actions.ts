@@ -269,32 +269,58 @@ async function generateWithAgentRouter(prompt: string): Promise<string> {
   }
   const url = "https://agentrouter.org/v1/chat/completions";
 
-  const res = await fetch(url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": `Bearer ${agentRouterKey}`
-    },
-    body: JSON.stringify({
-      model: "deepseek-v4-flash",
-      messages: [
-        {
-          role: "user",
-          content: prompt
-        }
-      ]
-    })
-  });
-
-  if (!res.ok) {
-    const errorText = await res.text();
-    throw new Error(`AgentRouter failed: ${res.status} - ${errorText}`);
+  let res;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${agentRouterKey.trim()}`
+      },
+      body: JSON.stringify({
+        model: "deepseek-v4-flash",
+        messages: [
+          {
+            role: "user",
+            content: prompt
+          }
+        ]
+      })
+    });
+  } catch (fetchError: any) {
+    throw new Error(`Failed to connect to AgentRouter: ${fetchError.message}`);
   }
 
-  const data = await res.json();
+  const contentType = res.headers.get("content-type") || "";
+  const rawText = await res.text();
+
+  if (!res.ok) {
+    if (contentType.includes("application/json")) {
+      try {
+        const errJson = JSON.parse(rawText);
+        const errMsg = errJson.error?.message || errJson.message || "Unknown API error";
+        throw new Error(`AgentRouter error (${res.status}): ${errMsg}`);
+      } catch (pErr) {
+        // Fallthrough if parsing fails
+      }
+    }
+    throw new Error(`AgentRouter request failed with status ${res.status}: ${rawText.slice(0, 150)}`);
+  }
+
+  if (!contentType.includes("application/json")) {
+    throw new Error(`AgentRouter returned an HTML/non-JSON response. Status: ${res.status}. Preview: ${rawText.slice(0, 150)}`);
+  }
+
+  let data;
+  try {
+    data = JSON.parse(rawText);
+  } catch (err: any) {
+    throw new Error(`Failed to parse AgentRouter JSON response. Preview: ${rawText.slice(0, 150)}`);
+  }
+
   const text = data.choices?.[0]?.message?.content;
   if (!text) {
-    throw new Error("No content returned from AgentRouter");
+    throw new Error("No content returned from AgentRouter. Please verify your account balance and API key status.");
   }
   return text.trim();
 }
