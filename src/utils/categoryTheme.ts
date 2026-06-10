@@ -2,8 +2,8 @@
  * Utility to get custom theme colors based on the blog category name.
  * Provides CSS properties for background, text, borders, solid color, and hover glow.
  */
-export function getCategoryTheme(categoryName: string = "") {
-  const cat = categoryName.trim().toLowerCase();
+export function getCategoryTheme(categoryName: string | null = "") {
+  const cat = (categoryName || "").trim().toLowerCase();
 
   // 1. Scholarships & Govt Schemes (Blue / Royal Navy theme)
   if (cat.includes("scholarship") || cat.includes("scheme")) {
