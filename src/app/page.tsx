@@ -47,8 +47,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     .range(from, to);
 
   // Categorize posts for bento boxes
-  const getCategoryGroup = (categoryName: string = "") => {
-    const cat = categoryName.trim().toLowerCase();
+  const getCategoryGroup = (categoryName: string | null = "") => {
+    const cat = (categoryName || "").trim().toLowerCase();
     if (cat.includes("scholarship") || cat.includes("scheme")) return "opportunities";
     if (cat.includes("earning") || cat.includes("job") || cat.includes("tip")) return "earning";
     if (cat.includes("tool") || cat.includes("app") || cat.includes("tech") || cat.includes("gadget") || cat.includes("internet") || cat.includes("update") || cat.includes("creator")) return "tech";

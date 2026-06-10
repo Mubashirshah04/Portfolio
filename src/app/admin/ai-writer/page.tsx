@@ -33,6 +33,7 @@ export default function AiWriterPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [selectedTopic, setSelectedTopic] = useState<TrendItem | null>(null);
   const [selectedCategory, setSelectedCategory] = useState("General");
+  const [customTopic, setCustomTopic] = useState("");
   
   // Loading states
   const [loadingTrends, setLoadingTrends] = useState(false);
@@ -194,6 +195,40 @@ export default function AiWriterPage() {
                 <option value="48h">Past 48 hours</option>
                 <option value="7d">Past 7 days</option>
               </select>
+            </div>
+          </div>
+
+          <div style={{ borderTop: "1px solid #e2e8f0", paddingTop: "15px", marginBottom: "15px" }}>
+            <label style={{ fontSize: "13px", fontWeight: "600", color: "#475569", display: "block", marginBottom: "6px" }}>
+              Or, Enter Custom Topic / Keyword
+            </label>
+            <div style={{ display: "flex", gap: "8px" }}>
+              <input
+                type="text"
+                className={styles.input}
+                placeholder="e.g., How to Make Money with AI in 2026"
+                value={customTopic}
+                onChange={(e) => setCustomTopic(e.target.value)}
+                disabled={isWriting}
+                style={{ flex: 1 }}
+              />
+              <button
+                className={styles.btnPrimary}
+                style={{ padding: "8px 16px", fontSize: "13px" }}
+                disabled={!customTopic.trim() || isWriting}
+                onClick={() => {
+                  setSelectedTopic({
+                    title: customTopic.trim(),
+                    traffic: "Manual Input",
+                    description: "Custom user-generated topic",
+                    pubDate: new Date().toUTCString(),
+                    news: []
+                  });
+                  setResult(null);
+                }}
+              >
+                Select
+              </button>
             </div>
           </div>
 

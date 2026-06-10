@@ -39,6 +39,174 @@ function slugify(text: string) {
     .replace(/--+/g, "-");
 }
 
+function escapeJsonStringLiterals(jsonStr: string): string {
+  let inString = false;
+  let escaped = false;
+  let result = "";
+
+  for (let i = 0; i < jsonStr.length; i++) {
+    const char = jsonStr[i];
+
+    if (char === '"' && !escaped) {
+      inString = !inString;
+    }
+
+    if (inString) {
+      const code = char.charCodeAt(0);
+      if (code < 32) {
+        if (char === "\n") {
+          result += "\\n";
+        } else if (char === "\r") {
+          result += "\\r";
+        } else if (char === "\t") {
+          result += "\\t";
+        } else if (char === "\b") {
+          result += "\\b";
+        } else if (char === "\f") {
+          result += "\\f";
+        } else {
+          const hex = code.toString(16).padStart(4, "0");
+          result += `\\u${hex}`;
+        }
+      } else {
+        result += char;
+      }
+    } else {
+      result += char;
+    }
+
+    if (char === '\\' && !escaped) {
+      escaped = true;
+    } else {
+      escaped = false;
+    }
+  }
+
+  return result;
+}
+
+function extractKeyWithRegex(jsonStr: string, key: string): string | null {
+  const regex = new RegExp(`"${key}"\\s*:\\s*"([\\s\\S]*?)"(?=\\s*,\\s*"|\\s*\\}|\\s*$)`, "i");
+  const match = jsonStr.match(regex);
+  if (match) {
+    return match[1];
+  }
+  return null;
+}
+
+function unescapeString(str: string): string {
+  return str.replace(/\\(u[0-9a-fA-F]{4}|[^u])/g, (match, p1) => {
+    if (p1.startsWith("u")) {
+      return String.fromCharCode(parseInt(p1.slice(1), 16));
+    }
+    switch (p1) {
+      case "n": return "\n";
+      case "r": return "\r";
+      case "t": return "\t";
+      case "b": return "\b";
+      case "f": return "\f";
+      case '"': return '"';
+      case "'": return "'";
+      case "\\": return "\\";
+      case "/": return "/";
+      default: return p1;
+    }
+  });
+}
+
+async function getDynamicUnsplashImage(query: string): Promise<string> {
+  const fallbackIds = [
+    "photo-1504711434969-e33886168f5c",
+    "photo-1495020689067-958852a6565d",
+    "photo-1518770660439-4636190af475",
+    "photo-1451187580459-43490279c0fa",
+    "photo-1488590528505-98d2b5aba04b",
+    "photo-1486406146926-c627a92ad1ab",
+    "photo-1454165804606-c3d57bc86b40",
+    "photo-1460925895917-afdab827c52f",
+    "photo-1611162617474-5b21e879e113",
+    "photo-1590283603385-17ffb3a7f29f",
+    "photo-1526304640581-d334cdbbf45e",
+    "photo-1498050108023-c5249f4df085",
+    "photo-1506744038136-46273834b3fb",
+    "photo-1470071459604-3b5ec3a7fe05",
+    "photo-1447752875215-b2761acb3c5d",
+    "photo-1472214222541-d510753a4707",
+    "photo-1501854140801-50d01698950b",
+    "photo-1461749280684-dccba630e2f6",
+    "photo-1485827404703-89b55fcc595e",
+    "photo-1531297484001-80022131f5a1"
+  ];
+
+  try {
+    const searchUrl = `https://unsplash.com/s/photos/${encodeURIComponent(query)}`;
+    const res = await fetch(searchUrl, {
+      headers: {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+      }
+    });
+    
+    if (res.ok) {
+      const html = await res.text();
+      const matches: string[] = [];
+      const regex = /https:\/\/images\.unsplash\.com\/(photo-[a-zA-Z0-9-]+)/g;
+      let match;
+      while ((match = regex.exec(html)) !== null) {
+        const photoId = match[1];
+        if (!matches.includes(photoId)) {
+          matches.push(photoId);
+        }
+      }
+
+      if (matches.length > 0) {
+        const index = Math.floor(Math.random() * Math.min(matches.length, 10));
+        return `https://images.unsplash.com/${matches[index]}`;
+      }
+    }
+  } catch (e) {
+    console.warn("Failed to scrape Unsplash search image:", e);
+  }
+
+  const randomIndex = Math.floor(Math.random() * fallbackIds.length);
+  return `https://images.unsplash.com/${fallbackIds[randomIndex]}`;
+}
+
+async function replaceImagesInMarkdown(content: string, trendTitle: string): Promise<string> {
+  let updatedContent = content;
+
+  const placeholderRegex = /\[IMAGE_PLACEHOLDER:\s*([^\]]+)\]/g;
+  let match;
+  const placeholders: { full: string; keyword: string }[] = [];
+
+  while ((match = placeholderRegex.exec(content)) !== null) {
+    placeholders.push({ full: match[0], keyword: match[1].trim() });
+  }
+
+  for (const p of placeholders) {
+    const imgUrl = await getDynamicUnsplashImage(p.keyword);
+    const optimizedUrl = `${imgUrl}?q=80&w=800&auto=format&fit=crop`;
+    updatedContent = updatedContent.split(p.full).join(optimizedUrl);
+  }
+
+  const defaultPhotoIds = [
+    "photo-1504711434969-e33886168f5c",
+    "photo-1518770660439-4636190af475",
+    "photo-1611162617474-5b21e879e113",
+    "photo-1486406146926-c627a92ad1ab"
+  ];
+
+  for (const id of defaultPhotoIds) {
+    if (updatedContent.includes(id)) {
+      const newImgUrl = await getDynamicUnsplashImage(trendTitle);
+      const optimizedUrl = `${newImgUrl}?q=80&w=800&auto=format&fit=crop`;
+      const regex = new RegExp(`https:\\/\\/images\\.unsplash\\.com\\/${id}[^"\\s]*`, "g");
+      updatedContent = updatedContent.replace(regex, optimizedUrl);
+    }
+  }
+
+  return updatedContent;
+}
+
 export async function fetchTrendingTopics(countryCode: string): Promise<{ success: boolean; data?: TrendItem[]; error?: string }> {
   try {
     const url = `https://trends.google.com/trending/rss?geo=${countryCode}`;
@@ -179,13 +347,8 @@ export async function generateTrendingArticle(
          - Write a comprehensive post (around 1000 - 1500 words).
          - Organize the article with clear H2 and H3 tags. Add bullet points and lists to break down complex concepts.
          - Include an "FAQ" section at the end answering common questions about this trend.
-         - Insert 2 relevant high-quality images inside the article content. Place them between paragraphs contextually using this EXACT HTML tag structure:
-           <img src="https://images.unsplash.com/photo-1504711434969-e33886168f5c?q=80&w=800" alt="related news image" class="wp-editor-image aligncenter" style="max-width:100%; height:auto; border-radius:8px; margin: 20px auto; display:block;" />
-           (Choose a realistic, high-quality, existing Unsplash image URL pattern. For example, use photo IDs like:
-           - News/Politics: 1504711434969-e33886168f5c
-           - Technology/AI: 1518770660439-4636190af475
-           - Finance/Earning: 1611162617474-5b21e879e113
-           - General/Social: 1486406146926-c627a92ad1ab)
+         - Insert 2 relevant high-quality images inside the article content. Place them between paragraphs contextually using this EXACT HTML tag structure, replacing the descriptive search keywords with relevant ones (e.g. "finance", "mobile gaming", "politics", "smartphone" based on the topic):
+           <img src="[IMAGE_PLACEHOLDER: descriptive search keywords]" alt="descriptive alt text" class="wp-editor-image aligncenter" style="max-width:100%; height:auto; border-radius:8px; margin: 20px auto; display:block;" />
 
       4. Output format must be a raw JSON structure matching this format. Do NOT wrap it in markdown backticks or write any other text besides the JSON:
       {
@@ -198,26 +361,83 @@ export async function generateTrendingArticle(
     `;
 
     let responseText = "";
+    const errors: string[] = [];
+
+    // 1. Try Gemini
     try {
       const result = await model.generateContent(prompt);
       responseText = result.response.text().trim();
     } catch (geminiError: any) {
-      console.warn("Gemini service failed or overloaded. Falling back to AgentRouter (DeepSeek)...", geminiError);
+      console.warn("Gemini service failed or overloaded. Trying Groq fallback...", geminiError.message);
+      errors.push(`Gemini: ${geminiError.message}`);
+
+      // 2. Try Groq (Llama Models)
       try {
-        responseText = await generateWithAgentRouter(prompt);
-      } catch (routerError: any) {
-        console.error("AgentRouter fallback failed too:", routerError);
-        throw new Error(`Both Gemini and AgentRouter failed. Gemini Error: ${geminiError.message}. AgentRouter Error: ${routerError.message}`);
+        responseText = await generateWithGroq(prompt);
+      } catch (groqError: any) {
+        console.warn("Groq fallback failed. Trying OpenRouter fallback...", groqError.message);
+        errors.push(`Groq: ${groqError.message}`);
+
+        // 3. Try OpenRouter (Free Models)
+        try {
+          responseText = await generateWithOpenRouter(prompt);
+        } catch (openRouterError: any) {
+          console.warn("OpenRouter fallback failed. Trying AgentRouter fallback...", openRouterError.message);
+          errors.push(`OpenRouter: ${openRouterError.message}`);
+
+          // 4. Try AgentRouter (Last Resort)
+          try {
+            responseText = await generateWithAgentRouter(prompt);
+          } catch (routerError: any) {
+            console.error("All AI writing services failed.");
+            errors.push(`AgentRouter: ${routerError.message}`);
+            throw new Error(`All AI platforms failed to generate the article. Details:\n\n` + errors.map((e, i) => `${i + 1}. ${e}`).join("\n"));
+          }
+        }
       }
     }
     
-    // Clean response if AI wraps it in ```json ... ```
-    let cleanJson = responseText;
-    if (cleanJson.startsWith("```")) {
-      cleanJson = cleanJson.replace(/^```json\s*/i, "").replace(/```\s*$/g, "").trim();
+    // Robustly extract JSON block from markdown codeblocks or surrounding conversational text
+    let cleanJson = responseText.trim();
+    const codeBlockMatch = cleanJson.match(/```json\s*([\s\S]*?)\s*```/i) || cleanJson.match(/```\s*([\s\S]*?)\s*```/i);
+    if (codeBlockMatch) {
+      cleanJson = codeBlockMatch[1].trim();
+    } else {
+      const startIdx = cleanJson.indexOf("{");
+      const endIdx = cleanJson.lastIndexOf("}");
+      if (startIdx !== -1 && endIdx !== -1 && endIdx > startIdx) {
+        cleanJson = cleanJson.substring(startIdx, endIdx + 1);
+      }
     }
 
-    const generated = JSON.parse(cleanJson);
+    // Escape raw control characters inside string literals (e.g., literal newlines/tabs inside markdown contents)
+    const escapedJson = escapeJsonStringLiterals(cleanJson);
+
+    let generated;
+    try {
+      generated = JSON.parse(escapedJson);
+    } catch (parseError: any) {
+      console.warn("Standard JSON parse failed, attempting robust regex-based extraction...", parseError.message);
+      
+      const title = extractKeyWithRegex(cleanJson, "title");
+      const contentMarkdown = extractKeyWithRegex(cleanJson, "contentMarkdown");
+      const excerpt = extractKeyWithRegex(cleanJson, "excerpt");
+      const focus_keyword = extractKeyWithRegex(cleanJson, "focus_keyword");
+      const meta_description = extractKeyWithRegex(cleanJson, "meta_description");
+
+      if (title && contentMarkdown) {
+        generated = {
+          title: unescapeString(title),
+          contentMarkdown: unescapeString(contentMarkdown),
+          excerpt: excerpt ? unescapeString(excerpt) : "",
+          focus_keyword: focus_keyword ? unescapeString(focus_keyword) : trendTitle,
+          meta_description: meta_description ? unescapeString(meta_description) : ""
+        };
+      } else {
+        console.error("JSON Parse Error. Cleaned JSON:", escapedJson);
+        throw new Error(`Failed to parse AI response. Error: ${parseError.message}. Preview: ${escapedJson.slice(0, 250)}`);
+      }
+    }
     
     // Create final slug
     const finalSlug = slugify(generated.title) + "-" + Math.floor(Math.random() * 1000);
@@ -225,13 +445,15 @@ export async function generateTrendingArticle(
     // Find category theme / set tags
     const tags = [trendTitle.toLowerCase(), "trending", category.toLowerCase()];
 
-    // Generate a default featured image related to the topic
-    const defaultFeatured = "https://images.unsplash.com/photo-1504711434969-e33886168f5c?q=80&w=1200&auto=format&fit=crop";
+    // Resolve dynamic images and placeholders
+    const featuredImgUrl = await getDynamicUnsplashImage(trendTitle);
+    const defaultFeatured = `${featuredImgUrl}?q=80&w=1200&auto=format&fit=crop`;
+    const finalContent = await replaceImagesInMarkdown(generated.contentMarkdown, trendTitle);
 
     const postData = {
       title: generated.title,
       slug: finalSlug,
-      content: generated.contentMarkdown,
+      content: finalContent,
       excerpt: generated.excerpt || generated.meta_description || "",
       featured_image: defaultFeatured,
       category: category,
@@ -269,58 +491,229 @@ async function generateWithAgentRouter(prompt: string): Promise<string> {
   }
   const url = "https://agentrouter.org/v1/chat/completions";
 
-  let res;
-  try {
-    res = await fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${agentRouterKey.trim()}`
-      },
-      body: JSON.stringify({
-        model: "deepseek-v4-flash",
-        messages: [
-          {
-            role: "user",
-            content: prompt
+  const models = [
+    "deepseek-v4-pro",
+    "deepseek-v4-flash",
+    "glm-5.1",
+    "claude-opus-4-6"
+  ];
+
+  const errors: string[] = [];
+
+  for (const model of models) {
+    try {
+      console.log(`Attempting fallback using AgentRouter model: ${model}...`);
+      const res = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${agentRouterKey.trim()}`
+        },
+        body: JSON.stringify({
+          model: model,
+          messages: [
+            {
+              role: "user",
+              content: prompt
+            }
+          ]
+        })
+      });
+
+      const contentType = res.headers.get("content-type") || "";
+      const rawText = await res.text();
+
+      if (!res.ok) {
+        if (contentType.includes("application/json")) {
+          try {
+            const errJson = JSON.parse(rawText);
+            const errMsg = errJson.error?.message || errJson.message || "Unknown API error";
+            throw new Error(`(${res.status}): ${errMsg}`);
+          } catch (pErr) {
+            // Fallthrough
           }
-        ]
-      })
-    });
-  } catch (fetchError: any) {
-    throw new Error(`Failed to connect to AgentRouter: ${fetchError.message}`);
-  }
-
-  const contentType = res.headers.get("content-type") || "";
-  const rawText = await res.text();
-
-  if (!res.ok) {
-    if (contentType.includes("application/json")) {
-      try {
-        const errJson = JSON.parse(rawText);
-        const errMsg = errJson.error?.message || errJson.message || "Unknown API error";
-        throw new Error(`AgentRouter error (${res.status}): ${errMsg}`);
-      } catch (pErr) {
-        // Fallthrough if parsing fails
+        }
+        throw new Error(`request failed with status ${res.status}`);
       }
+
+      if (!contentType.includes("application/json")) {
+        throw new Error("returned an HTML/non-JSON response.");
+      }
+
+      let data;
+      try {
+        data = JSON.parse(rawText);
+      } catch (err: any) {
+        throw new Error("returned invalid JSON payload.");
+      }
+
+      const text = data.choices?.[0]?.message?.content;
+      if (!text) {
+        throw new Error("returned empty content choices.");
+      }
+
+      console.log(`Successfully generated article using AgentRouter model: ${model}`);
+      return text.trim();
+
+    } catch (modelError: any) {
+      console.warn(`AgentRouter model ${model} failed:`, modelError.message);
+      errors.push(`${model} -> ${modelError.message}`);
     }
-    throw new Error(`AgentRouter request failed with status ${res.status}: ${rawText.slice(0, 150)}`);
   }
 
-  if (!contentType.includes("application/json")) {
-    throw new Error(`AgentRouter returned an HTML/non-JSON response. Status: ${res.status}. Preview: ${rawText.slice(0, 150)}`);
+  throw new Error(`All fallback AgentRouter models failed. Details:\n- ${errors.join("\n- ")}`);
+}
+
+async function generateWithGroq(prompt: string): Promise<string> {
+  const apiKey = process.env.GROQ_API_KEY;
+  if (!apiKey) {
+    throw new Error("GROQ_API_KEY is missing from environment variables.");
+  }
+  const url = "https://api.groq.com/openai/v1/chat/completions";
+
+  const models = [
+    "llama-3.3-70b-versatile",
+    "llama-3.1-8b-instant",
+    "mixtral-8x7b-32768"
+  ];
+
+  const errors: string[] = [];
+
+  for (const model of models) {
+    try {
+      console.log(`Attempting generation with Groq model: ${model}...`);
+      const res = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${apiKey.trim()}`
+        },
+        body: JSON.stringify({
+          model: model,
+          messages: [
+            {
+              role: "user",
+              content: prompt
+            }
+          ]
+        })
+      });
+
+      const contentType = res.headers.get("content-type") || "";
+      const rawText = await res.text();
+
+      if (!res.ok) {
+        if (contentType.includes("application/json")) {
+          try {
+            const errJson = JSON.parse(rawText);
+            const errMsg = errJson.error?.message || errJson.message || "Unknown error";
+            throw new Error(`(${res.status}): ${errMsg}`);
+          } catch (e) {}
+        }
+        throw new Error(`request failed with status ${res.status}`);
+      }
+
+      if (!contentType.includes("application/json")) {
+        throw new Error("returned HTML/non-JSON.");
+      }
+
+      let data;
+      try {
+        data = JSON.parse(rawText);
+      } catch (err: any) {
+        throw new Error("returned invalid JSON.");
+      }
+
+      const text = data.choices?.[0]?.message?.content;
+      if (!text) {
+        throw new Error("returned empty content.");
+      }
+
+      console.log(`Successfully generated article with Groq model: ${model}`);
+      return text.trim();
+    } catch (err: any) {
+      console.warn(`Groq model ${model} failed:`, err.message);
+      errors.push(`${model} -> ${err.message}`);
+    }
   }
 
-  let data;
-  try {
-    data = JSON.parse(rawText);
-  } catch (err: any) {
-    throw new Error(`Failed to parse AgentRouter JSON response. Preview: ${rawText.slice(0, 150)}`);
+  throw new Error(`All Groq models failed. Details:\n- ${errors.join("\n- ")}`);
+}
+
+async function generateWithOpenRouter(prompt: string): Promise<string> {
+  const apiKey = process.env.OPENROUTER_API_KEY;
+  if (!apiKey) {
+    throw new Error("OPENROUTER_API_KEY is missing from environment variables.");
+  }
+  const url = "https://openrouter.ai/api/v1/chat/completions";
+
+  const models = [
+    "google/gemma-2-9b-it:free",
+    "meta-llama/llama-3-8b-instruct:free",
+    "mistralai/mistral-7b-instruct:free"
+  ];
+
+  const errors: string[] = [];
+
+  for (const model of models) {
+    try {
+      console.log(`Attempting generation with OpenRouter model: ${model}...`);
+      const res = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${apiKey.trim()}`,
+          "HTTP-Referer": "https://shahinsights.com",
+          "X-Title": "Shah Insights Blog Writer"
+        },
+        body: JSON.stringify({
+          model: model,
+          messages: [
+            {
+              role: "user",
+              content: prompt
+            }
+          ]
+        })
+      });
+
+      const contentType = res.headers.get("content-type") || "";
+      const rawText = await res.text();
+
+      if (!res.ok) {
+        if (contentType.includes("application/json")) {
+          try {
+            const errJson = JSON.parse(rawText);
+            const errMsg = errJson.error?.message || errJson.message || "Unknown error";
+            throw new Error(`(${res.status}): ${errMsg}`);
+          } catch (e) {}
+        }
+        throw new Error(`failed with status ${res.status}`);
+      }
+
+      if (!contentType.includes("application/json")) {
+        throw new Error("returned HTML/non-JSON.");
+      }
+
+      let data;
+      try {
+        data = JSON.parse(rawText);
+      } catch (err: any) {
+        throw new Error("returned invalid JSON.");
+      }
+
+      const text = data.choices?.[0]?.message?.content;
+      if (!text) {
+        throw new Error("returned empty content.");
+      }
+
+      console.log(`Successfully generated article with OpenRouter model: ${model}`);
+      return text.trim();
+    } catch (err: any) {
+      console.warn(`OpenRouter model ${model} failed:`, err.message);
+      errors.push(`${model} -> ${err.message}`);
+    }
   }
 
-  const text = data.choices?.[0]?.message?.content;
-  if (!text) {
-    throw new Error("No content returned from AgentRouter. Please verify your account balance and API key status.");
-  }
-  return text.trim();
+  throw new Error(`All OpenRouter models failed. Details:\n- ${errors.join("\n- ")}`);
 }
