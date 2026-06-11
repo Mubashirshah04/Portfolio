@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, Suspense } from "react";
 import styles from "./ai-writer.module.css";
 import { fetchTrendingTopics, generateTrendingArticle } from "./actions";
 import { createClient } from "@/utils/supabase/client";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 
 interface TrendItem {
   title: string;
@@ -25,8 +26,11 @@ interface Category {
   slug: string;
 }
 
-export default function AiWriterPage() {
+function AiWriterContent() {
   const supabase = createClient();
+  const searchParams = useSearchParams();
+  const topicParam = searchParams.get("topic");
+
   const [country, setCountry] = useState("PK");
   const [timeRange, setTimeRange] = useState("all");
   const [trends, setTrends] = useState<TrendItem[]>([]);
@@ -40,6 +44,25 @@ export default function AiWriterPage() {
   const [isWriting, setIsWriting] = useState(false);
   const [writeStatus, setWriteStatus] = useState("");
   
+  // Handle pre-filling trend topic from URL search parameters
+  useEffect(() => {
+    if (topicParam) {
+      const matched = trends.find(t => t.title.toLowerCase() === topicParam.toLowerCase());
+      if (matched) {
+        setSelectedTopic(matched);
+      } else {
+        setSelectedTopic({
+          title: topicParam,
+          traffic: "Trending Topic",
+          description: "Topic selected from trend alert",
+          pubDate: new Date().toUTCString(),
+          news: []
+        });
+        setCustomTopic(topicParam);
+      }
+    }
+  }, [topicParam, trends]);
+
   // Results
   const [result, setResult] = useState<{ success: boolean; postId?: string; error?: string; title?: string } | null>(null);
 
@@ -399,5 +422,18 @@ export default function AiWriterPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function AiWriterPage() {
+  return (
+    <Suspense fallback={
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "400px", color: "#64748b" }}>
+        <div style={{ fontSize: "32px", marginBottom: "16px" }}>⌛</div>
+        <div>Loading Auto Trends AI Writer...</div>
+      </div>
+    }>
+      <AiWriterContent />
+    </Suspense>
   );
 }

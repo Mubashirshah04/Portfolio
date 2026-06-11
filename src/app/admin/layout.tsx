@@ -1,6 +1,7 @@
 import Link from "next/link";
 import styles from "./adminLayout.module.css";
 import React from "react";
+import { AdminNotifications } from "@/components/AdminNotifications";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -72,6 +73,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             {/* Links removed as per user request */}
           </div>
           <div className={styles.wpTopRight}>
+            <AdminNotifications />
             {/* User info removed as per request */}
           </div>
         </div>

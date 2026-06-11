@@ -114,6 +114,24 @@ function unescapeString(str: string): string {
   });
 }
 
+function getLoremFlickrTag(query: string): string {
+  const q = query.toLowerCase();
+  
+  if (q.includes("cricket")) return "cricket";
+  if (q.includes("football") || q.includes("soccer") || q.includes("fifa")) return "soccer";
+  if (q.includes("scholarship") || q.includes("scheme") || q.includes("hec") || q.includes("ehsaas") || q.includes("education")) return "education";
+  if (q.includes("money") || q.includes("earn") || q.includes("fiverr") || q.includes("pinterest") || q.includes("job") || q.includes("finance") || q.includes("crypto") || q.includes("invest")) return "finance";
+  if (q.includes("ai") || q.includes("claude") || q.includes("chatgpt") || q.includes("bot") || q.includes("software") || q.includes("tech") || q.includes("tool") || q.includes("app") || q.includes("creator") || q.includes("youtube")) return "technology";
+  if (q.includes("mobile") || q.includes("phone") || q.includes("iphone") || q.includes("android")) return "smartphone";
+  if (q.includes("politics") || q.includes("government") || q.includes("budget") || q.includes("election")) return "politics";
+  if (q.includes("news") || q.includes("update")) return "news";
+  if (q.includes("travel") || q.includes("city") || q.includes("airport")) return "travel";
+  
+  // Fallback to the first word longer than 3 characters
+  const words = q.replace(/[^a-z0-9\s]/g, "").split(/\s+/).filter(w => w.length > 3);
+  return words[0] || "general";
+}
+
 async function getDynamicUnsplashImage(query: string): Promise<string> {
   const fallbackIds = [
     "photo-1504711434969-e33886168f5c",
@@ -167,8 +185,10 @@ async function getDynamicUnsplashImage(query: string): Promise<string> {
     console.warn("Failed to scrape Unsplash search image:", e);
   }
 
-  const randomIndex = Math.floor(Math.random() * fallbackIds.length);
-  return `https://images.unsplash.com/${fallbackIds[randomIndex]}`;
+  // Fallback to LoremFlickr based on a simplified single tag (rate-limit free and avoids cats)
+  const tag = getLoremFlickrTag(query);
+  console.log(`Unsplash failed, fetching fallback image via LoremFlickr for [${query}] using tag [${tag}]`);
+  return `https://loremflickr.com/800/500/${tag}`;
 }
 
 async function replaceImagesInMarkdown(content: string, trendTitle: string): Promise<string> {
@@ -445,9 +465,27 @@ export async function generateTrendingArticle(
     // Find category theme / set tags
     const tags = [trendTitle.toLowerCase(), "trending", category.toLowerCase()];
 
-    // Resolve dynamic images and placeholders
-    const featuredImgUrl = await getDynamicUnsplashImage(trendTitle);
-    const defaultFeatured = `${featuredImgUrl}?q=80&w=1200&auto=format&fit=crop`;
+    // Generate AI featured image in pro YouTube thumbnail style
+    const thumbnailPrompt = `High CTR professional YouTube thumbnail style graphic for: "${trendTitle}". Bold text title overlay, vibrant eye-catching colors, dynamic composition, premium graphic design, high contrast, 3d elements, cinematic lighting, 8k resolution, trending on ArtStation.`;
+    const cleanPrompt = thumbnailPrompt.replace(/[^a-zA-Z0-9\s-]/g, "").trim().replace(/\s+/g, "-");
+    let defaultFeatured = `https://image.pollinations.ai/prompt/${cleanPrompt}?width=1280&height=720&nologo=true`;
+
+    try {
+      console.log("Checking if Pollinations AI is available for featured image...");
+      // Check if Pollinations AI is available (status 200)
+      const checkRes = await fetch(defaultFeatured, { 
+        method: "GET",
+        headers: { "User-Agent": "Mozilla/5.0" }
+      });
+      if (checkRes.status !== 200) {
+        throw new Error(`Pollinations AI returned status ${checkRes.status}`);
+      }
+      console.log("Pollinations AI image loaded successfully!");
+    } catch (e: any) {
+      const tag = getLoremFlickrTag(trendTitle);
+      console.warn(`Pollinations AI is rate-limited or failed, falling back to LoremFlickr for featured image [${trendTitle}] using tag [${tag}]:`, e.message);
+      defaultFeatured = `https://loremflickr.com/1280/720/${tag}`;
+    }
     const finalContent = await replaceImagesInMarkdown(generated.contentMarkdown, trendTitle);
 
     const postData = {

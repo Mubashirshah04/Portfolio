@@ -68,6 +68,23 @@ function markdownToHtml(md: string): string {
   return marked.parse(md) as string;
 }
 
+function getLoremFlickrTag(query: string): string {
+  const q = query.toLowerCase();
+  
+  if (q.includes("cricket")) return "cricket";
+  if (q.includes("football") || q.includes("soccer") || q.includes("fifa")) return "soccer";
+  if (q.includes("scholarship") || q.includes("scheme") || q.includes("hec") || q.includes("ehsaas") || q.includes("education")) return "education";
+  if (q.includes("money") || q.includes("earn") || q.includes("fiverr") || q.includes("pinterest") || q.includes("job") || q.includes("finance") || q.includes("crypto") || q.includes("invest")) return "finance";
+  if (q.includes("ai") || q.includes("claude") || q.includes("chatgpt") || q.includes("bot") || q.includes("software") || q.includes("tech") || q.includes("tool") || q.includes("app") || q.includes("creator") || q.includes("youtube")) return "technology";
+  if (q.includes("mobile") || q.includes("phone") || q.includes("iphone") || q.includes("android")) return "smartphone";
+  if (q.includes("politics") || q.includes("government") || q.includes("budget") || q.includes("election")) return "politics";
+  if (q.includes("news") || q.includes("update")) return "news";
+  if (q.includes("travel") || q.includes("city") || q.includes("airport")) return "travel";
+  
+  const words = q.replace(/[^a-z0-9\s]/g, "").split(/\s+/).filter(w => w.length > 3);
+  return words[0] || "general";
+}
+
 export default function CreatePostPage() {
   const router = useRouter();
   const supabase = createClient();
@@ -99,6 +116,7 @@ export default function CreatePostPage() {
   const [textContent, setTextContent] = useState("");
   const [slug, setSlug] = useState("");
   const [isEditingSlug, setIsEditingSlug] = useState(false);
+  const [isRegeneratingFeatured, setIsRegeneratingFeatured] = useState(false);
   const savedSelection = useRef<Range | null>(null);
 
   useEffect(() => {
@@ -353,6 +371,41 @@ export default function CreatePostPage() {
     setShowImageToolbar(false);
     setSelectedImage(null);
     setEditorHtml(editorRef.current?.innerHTML || "");
+  };
+
+  const regenerateContentImage = () => {
+    if (!selectedImage) return;
+    const currentAlt = selectedImage.getAttribute("alt") || "";
+    const keyword = prompt("Enter keyword/tag for the new image (e.g., cricket, soccer, laptop):", currentAlt || focusKeyword || "general");
+    
+    if (keyword === null) return; // User cancelled
+    
+    const tag = getLoremFlickrTag(keyword);
+    const newUrl = `https://loremflickr.com/800/500/${tag}?random=${Date.now()}`;
+    
+    selectedImage.setAttribute("src", newUrl);
+    selectedImage.setAttribute("alt", keyword.trim());
+    setEditorHtml(editorRef.current?.innerHTML || "");
+  };
+
+  const regenerateFeaturedImage = async () => {
+    const keyword = prompt("Enter topic/keyword to regenerate featured image (e.g., FIFA World Cup, Online Earning):", title || focusKeyword);
+    if (!keyword) return;
+
+    setIsRegeneratingFeatured(true);
+    const choice = confirm("Do you want a 'YouTube Thumbnail' style AI graphic? Click OK for YouTube Thumbnail, or CANCEL for standard photo.");
+    
+    if (choice) {
+      const thumbnailPrompt = `High CTR professional YouTube thumbnail style graphic for: "${keyword}". Bold text title overlay, vibrant eye-catching colors, premium graphic design, 8k resolution.`;
+      const cleanPrompt = thumbnailPrompt.replace(/[^a-zA-Z0-9\s-]/g, "").trim().replace(/\s+/g, "-");
+      const url = `https://image.pollinations.ai/prompt/${cleanPrompt}?width=1280&height=720&nologo=true&random=${Date.now()}`;
+      setFeaturedImage(url);
+    } else {
+      const tag = getLoremFlickrTag(keyword);
+      const url = `https://loremflickr.com/1280/720/${tag}?random=${Date.now()}`;
+      setFeaturedImage(url);
+    }
+    setIsRegeneratingFeatured(false);
   };
 
   const switchTab = (tab: "visual" | "text") => {
@@ -628,6 +681,8 @@ export default function CreatePostPage() {
                   <button type="button" onClick={() => updateImageAlignment('aligncenter')}>≡</button>
                   <button type="button" onClick={() => updateImageAlignment('alignright')}>➡</button>
                   <div className={styles.wpToolbarDivider} />
+                  <button type="button" className={styles.wpToolBtn} style={{ color: "#2271b1", fontWeight: "bold", padding: "0 8px" }} onClick={regenerateContentImage}>🔄 Regenerate</button>
+                  <div className={styles.wpToolbarDivider} />
                   <button type="button" className={styles.wpDeleteBtn} onClick={removeImage}>🗑️</button>
                 </div>
               )}
@@ -788,7 +843,18 @@ export default function CreatePostPage() {
               {featuredImage ? (
                 <div>
                   <img src={featuredImage} alt="Featured" style={{ width: "100%", borderRadius: 4, marginBottom: 8 }} />
-                  <button className={styles.wpDeleteLink} onClick={() => setFeaturedImage("")}>Remove image</button>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <button className={styles.wpDeleteLink} onClick={() => setFeaturedImage("")}>Remove image</button>
+                    <button 
+                      type="button" 
+                      className={styles.wpDeleteLink} 
+                      style={{ color: "#2271b1", background: "none", border: "none", cursor: "pointer", padding: 0 }} 
+                      onClick={regenerateFeaturedImage}
+                      disabled={isRegeneratingFeatured}
+                    >
+                      {isRegeneratingFeatured ? "Generating..." : "🔄 Regenerate"}
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <button 
