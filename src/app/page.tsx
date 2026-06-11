@@ -21,6 +21,27 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const totalCount = totalPostsCount || 0;
   const totalPages = Math.max(1, Math.ceil((totalCount - 1) / pageSize));
 
+  // Get parent categories for sidebar and for resolving subcategory mapping
+  const { data: sidebarCategories } = await supabase
+    .from("categories")
+    .select("id, name, slug, parent_id")
+    .order("name", { ascending: true });
+
+  // Create a map of subcategories to parent category names for proper grouping
+  const categoryToParentMap: Record<string, string> = {};
+  if (sidebarCategories) {
+    sidebarCategories.forEach(cat => {
+      let parentName = cat.name;
+      if (cat.parent_id) {
+        const parent = sidebarCategories.find(p => p.id === cat.parent_id);
+        if (parent) {
+          parentName = parent.name;
+        }
+      }
+      categoryToParentMap[cat.name.toLowerCase()] = parentName.toLowerCase();
+    });
+  }
+
   // Featured post and list source for Bento Grid (page 1)
   let featuredPost = null;
   let allLatestPosts: any[] = [];
@@ -30,7 +51,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
       .select("id, title, slug, excerpt, featured_image, category, created_at")
       .eq("status", "published")
       .order("created_at", { ascending: false })
-      .limit(16);
+      .limit(150); // Increased limit to 150 to ensure we capture all older posts across all categories
     allLatestPosts = data || [];
     featuredPost = allLatestPosts[0] || null;
   }
@@ -46,23 +67,94 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     .order("created_at", { ascending: false })
     .range(from, to);
 
-  // Categorize posts for bento boxes
-  const getCategoryGroup = (categoryName: string | null = "") => {
-    const cat = (categoryName || "").trim().toLowerCase();
-    if (cat.includes("scholarship") || cat.includes("scheme")) return "opportunities";
-    if (cat.includes("earning") || cat.includes("job") || cat.includes("tip")) return "earning";
-    if (cat.includes("tool") || cat.includes("app") || cat.includes("tech") || cat.includes("gadget") || cat.includes("internet") || cat.includes("update") || cat.includes("creator")) return "tech";
-    return "general";
+  // Categorize posts dynamically by their parent category for up to 7 homepage sections
+  const gridSourcePosts = allLatestPosts.slice(1); // Exclude the main featured post
+  const trendingPosts = currentPage === 1 ? allLatestPosts.slice(1, 5) : [];
+
+  const categoryGroups: Record<string, { id: string; name: string; slug: string; posts: any[] }> = {};
+
+  // Initialize groups for known parent categories
+  const parentCats = sidebarCategories ? sidebarCategories.filter(c => !c.parent_id) : [];
+  parentCats.forEach(cat => {
+    categoryGroups[cat.id] = {
+      id: cat.id,
+      name: cat.name,
+      slug: cat.slug,
+      posts: []
+    };
+  });
+
+  gridSourcePosts.forEach(post => {
+    if (!post.category) return;
+    
+    // Find category in the database
+    const catName = post.category.trim();
+    const catRecord = sidebarCategories?.find(c => c.name.toLowerCase() === catName.toLowerCase());
+    
+    if (catRecord) {
+      // If it's a subcategory, find its parent
+      const parentId = catRecord.parent_id || catRecord.id;
+      const parentRecord = sidebarCategories?.find(c => c.id === parentId) || catRecord;
+      
+      if (categoryGroups[parentRecord.id]) {
+        categoryGroups[parentRecord.id].posts.push(post);
+      } else {
+        categoryGroups[parentRecord.id] = {
+          id: parentRecord.id,
+          name: parentRecord.name,
+          slug: parentRecord.slug,
+          posts: [post]
+        };
+      }
+    } else {
+      // Custom category text not in database (e.g. Cricket, Politics)
+      const slug = catName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+      const customId = `custom-${slug}`;
+      if (categoryGroups[customId]) {
+        categoryGroups[customId].posts.push(post);
+      } else {
+        categoryGroups[customId] = {
+          id: customId,
+          name: catName,
+          slug: slug,
+          posts: [post]
+        };
+      }
+    }
+  });
+
+  const CATEGORY_COLORS: Record<string, string> = {
+    "ai-tools": "#8b5cf6", // Purple
+    "creator-news": "#ff8c00", // Dark Orange
+    "online-earning": "#10b981", // Green
+    "scholarships-2026": "#3b82f6", // Blue
+    "govt-schemes-2026": "#06b6d4", // Cyan
+    "mobile-apps": "#ec4899", // Pink
+    "news": "#ef4444", // Red
   };
 
-  const gridSourcePosts = allLatestPosts.slice(1); // Exclude the main featured post
-  const opportunitiesPosts = gridSourcePosts.filter(p => getCategoryGroup(p.category) === "opportunities");
-  const earningPosts = gridSourcePosts.filter(p => getCategoryGroup(p.category) === "earning");
-  const techPosts = gridSourcePosts.filter(p => getCategoryGroup(p.category) === "tech");
-  const generalPosts = gridSourcePosts.filter(p => getCategoryGroup(p.category) === "general");
+  const getAccentColor = (slug: string) => {
+    return CATEGORY_COLORS[slug.toLowerCase()] || "#3b82f6";
+  };
 
-  const trendingPosts = currentPage === 1 ? allLatestPosts.slice(1, 5) : [];
-  const hasBentoSections = currentPage === 1 && (opportunitiesPosts.length > 0 || earningPosts.length > 0 || techPosts.length > 0 || generalPosts.length > 0);
+  // Filter out groups without posts, sort them by latest post date, and limit to 7 sections
+  const activeSections = Object.values(categoryGroups)
+    .filter(g => g.posts.length > 0)
+    .map(g => {
+      const latestTime = Math.max(...g.posts.map(p => new Date(p.created_at).getTime()));
+      return { 
+        id: g.id,
+        title: g.name,
+        slug: g.slug,
+        posts: g.posts,
+        accent: getAccentColor(g.slug),
+        latestTime 
+      };
+    })
+    .sort((a, b) => b.latestTime - a.latestTime)
+    .slice(0, 7);
+
+  const hasBentoSections = currentPage === 1 && activeSections.length > 0;
 
   const formatDate = (d: string) =>
     new Date(d).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
@@ -120,46 +212,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   };
 
   const featTheme = featuredPost ? getCategoryTheme(featuredPost.category) : null;
-
-  // Dynamically sort category sections by latest post date
-  const categorySectionsList = [
-    {
-      id: "opportunities",
-      title: "Scholarships & Govt Schemes",
-      posts: opportunitiesPosts,
-      accent: "#3b82f6",
-      slug: "scholarships-2026"
-    },
-    {
-      id: "earning",
-      title: "Online Earning & Guides",
-      posts: earningPosts,
-      accent: "#10b981",
-      slug: "online-earning"
-    },
-    {
-      id: "tech",
-      title: "AI Tools & Tech Updates",
-      posts: techPosts,
-      accent: "#8b5cf6",
-      slug: "ai-tools"
-    },
-    {
-      id: "general",
-      title: "General News & Updates",
-      posts: generalPosts,
-      accent: "#ef4444",
-      slug: "news"
-    }
-  ];
-
-  const activeSections = categorySectionsList
-    .filter(s => s.posts.length > 0)
-    .map(s => {
-      const latestTime = Math.max(...s.posts.map(p => new Date(p.created_at).getTime()));
-      return { ...s, latestTime };
-    })
-    .sort((a, b) => b.latestTime - a.latestTime);
 
   return (
     <div className={styles.container}>
@@ -346,13 +398,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
           <div className={styles.categoriesWidget}>
             <h3 className={styles.widgetTitle}>Browse by Category</h3>
             <div className={styles.categoryTags}>
-              {["Online Earning", "AI Tools", "Mobile Apps", "Govt Schemes 2026", "Scholarships 2026"].map(cat => (
+              {sidebarCategories && sidebarCategories.filter(c => !c.parent_id).map(cat => (
                 <Link
-                  href={`/category/${cat.toLowerCase().replace(/ /g, "-")}`}
-                  key={cat}
+                  href={`/category/${cat.slug}`}
+                  key={cat.id}
                   className={styles.categoryTag}
                 >
-                  {cat}
+                  {cat.name}
                 </Link>
               ))}
             </div>
