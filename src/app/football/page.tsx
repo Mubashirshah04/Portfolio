@@ -2,6 +2,8 @@ import { Metadata } from "next";
 import FootballDashboard from "./FootballDashboard";
 import React from "react";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Live FIFA World Cup 2026™ Center - Standings & Matches | Shah Insights",
   description: "Get live FIFA World Cup 2026 standings, match schedules, results, and top scorers. Free, live, and automatically updated.",

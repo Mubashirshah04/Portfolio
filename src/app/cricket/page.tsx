@@ -4,6 +4,8 @@ import React from "react";
 import { CricketData, CricketMatch, CricketTeam } from "./types";
 import { scrapeCricketData, getStandingsList, DEFAULT_PERFORMERS } from "../api/cricket/route";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Live Cricket Center - Scores, Schedules & Standings | Shah Insights",
   description: "Follow real-time Live Cricket scores, upcoming Men's and Women's match schedules, ICC World Cup fixtures, and dynamic points standings.",

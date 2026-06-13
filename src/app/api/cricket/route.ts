@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { CricketData, CricketMatch, CricketTeam, StandingGroup, TopPerformer } from "../../cricket/types";
 
+export const dynamic = "force-dynamic";
+
 const MAJOR_TEAMS = new Set([
   "india", "pakistan", "australia", "england", "south africa", 
   "new zealand", "west indies", "sri lanka", "bangladesh", 
