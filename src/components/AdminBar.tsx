@@ -99,7 +99,7 @@ export function AdminBar() {
           <div className={styles.adminBarItem}>
             <span className={styles.adminBarLink}>
               <span className={styles.avatar}>👤</span>
-              Howdy, Admin
+              Howdy, Mubashir Shah
             </span>
             <div className={`${styles.subMenu} ${styles.subMenuRight}`}>
               <Link href="/admin" className={styles.subMenuItem}>Edit Profile</Link>

@@ -196,7 +196,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     "dateModified": post.updated_at ? new Date(post.updated_at).toISOString() : new Date(post.created_at).toISOString(),
     "author": {
       "@type": "Person",
-      "name": "Admin"
+      "name": "Mubashir Shah"
     },
     "publisher": {
       "@type": "Organization",
@@ -237,8 +237,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           <h1 className={styles.mainTitle}>{post.title}</h1>
           <div className={styles.postMeta}>
             <div className={`${styles.authorGroup} ${styles.hideMobile}`}>
-              <div className={styles.avatarMini}>A</div>
-              <span>By Admin</span>
+              <div className={styles.avatarMini}>M</div>
+              <span>By Mubashir Shah</span>
             </div>
             <span className={`${styles.metaDivider} ${styles.hideMobile}`}></span>
             <span>📅 {formatDate(post.created_at)}</span>
@@ -286,6 +286,47 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               ))}
             </div>
           )}
+
+          {/* Author Box */}
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '20px',
+            background: 'white',
+            padding: '24px',
+            borderRadius: '16px',
+            border: '1px solid #e2e8f0',
+            marginTop: '30px',
+            marginBottom: '40px',
+            boxShadow: '0 1px 3px rgba(0,0,0,0.05)'
+          }}>
+            <div style={{
+              width: '64px',
+              height: '64px',
+              borderRadius: '50%',
+              background: '#4f46e5',
+              color: 'white',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '24px',
+              fontWeight: 'bold',
+              flexShrink: 0
+            }}>
+              MS
+            </div>
+            <div>
+              <h4 style={{ margin: '0 0 4px 0', fontSize: '16px', fontWeight: '700', color: '#1e293b' }}>
+                Mubashir Shah
+              </h4>
+              <p style={{ margin: '0 0 8px 0', fontSize: '11px', fontWeight: '600', color: '#4f46e5', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                Founder, Shah Insights
+              </p>
+              <p style={{ margin: 0, fontSize: '13px', color: '#64748b', lineHeight: '1.5' }}>
+                Mubashir Shah is a digital growth expert and tech enthusiast. He created Shah Insights to publish practical guides, real earning opportunities, and latest technology updates in simple language.
+              </p>
+            </div>
+          </div>
 
           {/* Comments Section */}
           <section className={styles.commentSectionWrapper}>

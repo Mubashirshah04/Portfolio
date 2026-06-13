@@ -88,6 +88,8 @@ export function Navbar() {
           <nav className={`${styles.nav} ${isMobileMenuOpen ? styles.mobileOpen : ""}`} ref={dropdownRef}>
             <Link href="/" className={styles.navLink}>Home</Link>
             <Link href="/tools" className={styles.navLink}>Tools</Link>
+            <Link href="/football" className={styles.navLink}>⚽ Football</Link>
+            <Link href="/cricket" className={styles.navLink}>🏏 Cricket</Link>
 
             {categories.map(cat => (
               <div

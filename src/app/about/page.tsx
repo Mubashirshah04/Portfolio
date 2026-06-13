@@ -8,13 +8,16 @@ export default function AboutPage() {
       <section className={styles.hero}>
         <span className={styles.badge}>Welcome to Shah Insights</span>
         <h1 className={styles.title}>
-          Trusted Source for <span className={styles.gradientText}>Online Growth</span>
+          Trusted Source for <span className={styles.gradientText}>Digital Knowledge</span>
         </h1>
         <p className={styles.subtitle}>
-          Welcome to Shah Insights — your trusted source for simple and practical information about Online Earning, AI Tools, and Mobile Apps.
+          Hi, I'm <strong>Mubashir Shah</strong>, founder of <strong>Shah Insights</strong>.
         </p>
-        <p className={styles.subtitle} style={{ fontSize: '1.1rem', maxWidth: '800px', margin: '1rem auto' }}>
-          This website is created and managed by an individual passionate about digital growth and real online opportunities. The goal is to share clear, easy-to-understand, and useful content based on research and real-world testing.
+        <p className={styles.subtitle} style={{ fontSize: '1.1rem', maxWidth: '800px', margin: '1.5rem auto 1rem auto', lineHeight: '1.6' }}>
+          I created Shah Insights to help readers stay informed about AI tools, online earning opportunities, mobile apps, technology trends, creator economy updates, and important news stories through simple, practical, and easy-to-understand content.
+        </p>
+        <p className={styles.subtitle} style={{ fontSize: '1.1rem', maxWidth: '800px', margin: '1rem auto', lineHeight: '1.6' }}>
+          My goal is to make digital knowledge accessible to everyone by publishing useful guides, research-based articles, and timely updates that help readers learn, grow, and make informed decisions in the digital world.
         </p>
       </section>
 
@@ -32,10 +35,10 @@ export default function AboutPage() {
         <div className={styles.textWrapper}>
           <h2 className={styles.sectionTitle}>🎯 Our Mission</h2>
           <p className={styles.text}>
-            Our mission is to make information simple and accessible for everyone. In 2026, learning new skills and earning online should not be complicated.
+            Our mission is to make information simple and accessible for everyone. In 2026, learning new skills, utilizing AI, and earning online should not be complicated.
           </p>
           <p className={styles.text}>
-            Whether it’s learning AI tools, exploring real earning methods, or discovering useful mobile apps — the focus is always on providing content that is easy to follow and genuinely helpful.
+            Whether it’s mastering AI tools, exploring real earning methods, or discovering useful mobile apps — our focus is always on providing content that is easy to follow and genuinely helpful.
           </p>
           
           <div className={styles.trustBox}>
@@ -64,9 +67,9 @@ export default function AboutPage() {
           
           <div className={styles.valueCard}>
             <span className={styles.valueIcon}>🤖</span>
-            <h3 className={styles.valueTitle}>AI Tools</h3>
+            <h3 className={styles.valueTitle}>AI Tools & Updates</h3>
             <p className={styles.valueText}>
-              Latest tools and guides to improve productivity and skills.
+              Latest AI tools and guides to improve productivity and skills.
             </p>
           </div>
           
@@ -75,6 +78,38 @@ export default function AboutPage() {
             <h3 className={styles.valueTitle}>Mobile Apps</h3>
             <p className={styles.valueText}>
               Useful apps that make daily tasks easier and more efficient.
+            </p>
+          </div>
+
+          <div className={styles.valueCard}>
+            <span className={styles.valueIcon}>📰</span>
+            <h3 className={styles.valueTitle}>Technology News</h3>
+            <p className={styles.valueText}>
+              Trending news and updates from the fast-paced tech world.
+            </p>
+          </div>
+
+          <div className={styles.valueCard}>
+            <span className={styles.valueIcon}>🏏</span>
+            <h3 className={styles.valueTitle}>Cricket & Sports</h3>
+            <p className={styles.valueText}>
+              Latest matches, highlights, team announcements, and schedules.
+            </p>
+          </div>
+
+          <div className={styles.valueCard}>
+            <span className={styles.valueIcon}>🎥</span>
+            <h3 className={styles.valueTitle}>Creator Economy</h3>
+            <p className={styles.valueText}>
+              YouTube tips, monetization news, and digital creator guides.
+            </p>
+          </div>
+
+          <div className={styles.valueCard} style={{ gridColumn: 'span 1' }}>
+            <span className={styles.valueIcon}>🌍</span>
+            <h3 className={styles.valueTitle}>Digital Growth</h3>
+            <p className={styles.valueText}>
+              Helpful insights to boost your digital presence and internet trends.
             </p>
           </div>
         </div>
@@ -100,7 +135,7 @@ export default function AboutPage() {
       <section className={styles.ctaSection}>
         <h2 className={styles.ctaTitle}>📬 Contact</h2>
         <p className={styles.text} style={{ marginBottom: '1.5rem' }}>
-          For any questions or collaboration:
+          For any questions, feedback, or collaboration queries:
         </p>
         <p className={styles.text} style={{ fontWeight: 700, color: 'var(--primary-color)' }}>
           📧 mubashirshah4112@gmail.com

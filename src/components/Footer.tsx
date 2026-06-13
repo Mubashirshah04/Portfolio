@@ -79,6 +79,7 @@ export function Footer() {
               <li><Link href="/terms" className={styles.link}>Terms & Conditions</Link></li>
               <li><Link href="/disclaimer" className={styles.link}>Disclaimer</Link></li>
               <li><Link href="/about" className={styles.link}>About Us</Link></li>
+              <li><Link href="/football" className={styles.link}>Football Center</Link></li>
               <li><Link href="/contact" className={styles.link}>Contact</Link></li>
             </ul>
           </div>
@@ -86,7 +87,7 @@ export function Footer() {
         
         <div className={styles.bottom}>
           <p className={styles.copyright}>
-            © {new Date().getFullYear()} Shah Insights. All rights reserved.
+            © {new Date().getFullYear()} Shah Insights. All rights reserved. | Mubashir Shah – Founder, Shah Insights
           </p>
         </div>
       </div>
