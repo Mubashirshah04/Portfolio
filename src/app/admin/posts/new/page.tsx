@@ -96,6 +96,7 @@ export default function CreatePostPage() {
   const [tags, setTags] = useState("");
   const [tagInput, setTagInput] = useState("");
   const [featuredImage, setFeaturedImage] = useState("");
+  const [featuredImageAlt, setFeaturedImageAlt] = useState("");
   const [excerpt, setExcerpt] = useState("");
   const [seoTitle, setSeoTitle] = useState("");
   const [metaDesc, setMetaDesc] = useState("");
@@ -313,11 +314,14 @@ export default function CreatePostPage() {
   const handleMediaSelect = (url: string) => {
     if (mediaLibraryMode === "featured") {
       setFeaturedImage(url);
+      const alt = prompt("Enter Alt Text for the Featured Image (SEO):") || "";
+      setFeaturedImageAlt(alt);
     } else {
       restoreSelection(); // Restore cursor to where it was
       editorRef.current?.focus();
+      const altText = prompt("Enter Alt Text for this image (recommended for SEO):") || "";
       const id = `img-${Date.now()}`;
-      document.execCommand("insertHTML", false, `<img id="${id}" src="${url}" class="wp-editor-image aligncenter" style="max-width:100%; height:auto;" />`);
+      document.execCommand("insertHTML", false, `<img id="${id}" src="${url}" alt="${altText.replace(/"/g, '&quot;')}" class="wp-editor-image aligncenter" style="max-width:100%; height:auto;" />`);
       
       // Force update HTML tracking
       setTimeout(() => {
@@ -436,6 +440,7 @@ export default function CreatePostPage() {
       content: markdownContent,
       excerpt: excerpt || (editorRef.current?.innerText || "").substring(0, 160),
       featured_image: featuredImage || null,
+      featured_image_alt: featuredImageAlt || null,
       category: category || null,
       tags: tags ? tags.split(",").map(t => t.trim()).filter(Boolean) : [],
       status: saveStatus,
@@ -843,8 +848,18 @@ export default function CreatePostPage() {
               {featuredImage ? (
                 <div>
                   <img src={featuredImage} alt="Featured" style={{ width: "100%", borderRadius: 4, marginBottom: 8 }} />
+                  <div style={{ display: "flex", flexDirection: "column", gap: "4px", marginBottom: "12px" }}>
+                    <label style={{ fontSize: "11px", fontWeight: "600", color: "#646970" }}>Alt Text (SEO)</label>
+                    <input 
+                      type="text" 
+                      className={styles.wpInput} 
+                      value={featuredImageAlt} 
+                      onChange={e => setFeaturedImageAlt(e.target.value)} 
+                      placeholder="Featured image description" 
+                    />
+                  </div>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <button className={styles.wpDeleteLink} onClick={() => setFeaturedImage("")}>Remove image</button>
+                    <button className={styles.wpDeleteLink} onClick={() => { setFeaturedImage(""); setFeaturedImageAlt(""); }}>Remove image</button>
                     <button 
                       type="button" 
                       className={styles.wpDeleteLink} 

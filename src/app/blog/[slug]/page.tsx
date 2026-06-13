@@ -18,7 +18,7 @@ export async function generateMetadata(
 
   const { data: post } = await supabase
     .from("posts")
-    .select("title, excerpt, featured_image, tags, created_at")
+    .select("title, excerpt, featured_image, featured_image_alt, tags, created_at, seo_title, meta_description, focus_keyword")
     .eq("slug", slug)
     .single();
 
@@ -29,21 +29,32 @@ export async function generateMetadata(
   }
 
   const DEFAULT_IMAGE = "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=1200";
-  const desc = post.excerpt || `Read the latest article about ${post.title} on Shah Insights.`;
+  
+  // Use custom SEO Title if provided, otherwise fallback to default format
+  const pageTitle = post.seo_title || `${post.title} - Shah Insights`;
+  
+  // Use custom Meta Description if provided, otherwise fallback to excerpt
+  const desc = post.meta_description || post.excerpt || `Read the latest article about ${post.title} on Shah Insights.`;
+
+  // Merge tags and focus keywords into meta keywords
+  const keywordList = [
+    ...(post.focus_keyword ? [post.focus_keyword] : []),
+    ...(post.tags || [])
+  ];
 
   return {
-    title: `${post.title} - Shah Insights`,
+    title: pageTitle,
     description: desc,
-    keywords: post.tags ? post.tags.join(", ") : undefined,
+    keywords: keywordList.length > 0 ? keywordList.join(", ") : undefined,
     openGraph: {
-      title: post.title,
+      title: pageTitle,
       description: desc,
       images: [
         {
           url: post.featured_image || DEFAULT_IMAGE,
           width: 1200,
           height: 630,
-          alt: post.title,
+          alt: post.featured_image_alt || post.title,
         },
       ],
       type: "article",
@@ -51,7 +62,7 @@ export async function generateMetadata(
     },
     twitter: {
       card: "summary_large_image",
-      title: post.title,
+      title: pageTitle,
       description: desc,
       images: [post.featured_image || DEFAULT_IMAGE],
     },
@@ -241,7 +252,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       <div className={styles.heroWrapper}>
         <img
           src={post.featured_image || DEFAULT_IMAGE}
-          alt={post.title}
+          alt={post.featured_image_alt || post.title}
           className={styles.heroImg}
         />
       </div>
