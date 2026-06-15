@@ -262,8 +262,11 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         {/* Center: Article Body */}
         <main className={styles.mainArticle}>
           {headings.length > 0 && (
-            <div className={styles.tocBox}>
-              <h4 className={styles.tocTitle}>📌 In This Article</h4>
+            <details className={styles.tocBox} open>
+              <summary className={styles.tocSummary}>
+                <span className={styles.tocTitle}>📌 In This Article</span>
+                <span className={styles.tocToggleIcon}>▼</span>
+              </summary>
               <ul className={styles.tocList}>
                 {headings.map((h, i) => (
                   <li key={i} className={h.level === 3 ? styles.tocSubItem : styles.tocItem}>
@@ -271,7 +274,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                   </li>
                 ))}
               </ul>
-            </div>
+            </details>
           )}
 
           <div className={styles.articleProse}>
@@ -282,47 +285,30 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           {post.tags && post.tags.length > 0 && (
             <div className={styles.postTags}>
               {post.tags.map((tag: string) => (
-                <span key={tag} className={styles.tagItem}># {tag}</span>
+                <Link
+                  key={tag}
+                  href={`/search?q=${encodeURIComponent(tag)}`}
+                  className={styles.tagItem}
+                >
+                  # {tag}
+                </Link>
               ))}
             </div>
           )}
 
           {/* Author Box */}
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '20px',
-            background: 'white',
-            padding: '24px',
-            borderRadius: '16px',
-            border: '1px solid #e2e8f0',
-            marginTop: '30px',
-            marginBottom: '40px',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.05)'
-          }}>
-            <div style={{
-              width: '64px',
-              height: '64px',
-              borderRadius: '50%',
-              background: '#4f46e5',
-              color: 'white',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '24px',
-              fontWeight: 'bold',
-              flexShrink: 0
-            }}>
+          <div className={styles.authorBox}>
+            <div className={styles.authorAvatar}>
               MS
             </div>
-            <div>
-              <h4 style={{ margin: '0 0 4px 0', fontSize: '16px', fontWeight: '700', color: '#1e293b' }}>
+            <div className={styles.authorDetails}>
+              <h4 className={styles.authorName}>
                 Mubashir Shah
               </h4>
-              <p style={{ margin: '0 0 8px 0', fontSize: '11px', fontWeight: '600', color: '#4f46e5', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              <p className={styles.authorTitle}>
                 Founder, Shah Insights
               </p>
-              <p style={{ margin: 0, fontSize: '13px', color: '#64748b', lineHeight: '1.5' }}>
+              <p className={styles.authorBio}>
                 Mubashir Shah is a digital growth expert and tech enthusiast. He created Shah Insights to publish practical guides, real earning opportunities, and latest technology updates in simple language.
               </p>
             </div>

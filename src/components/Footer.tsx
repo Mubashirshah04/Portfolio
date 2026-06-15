@@ -79,7 +79,6 @@ export function Footer() {
               <li><Link href="/terms" className={styles.link}>Terms & Conditions</Link></li>
               <li><Link href="/disclaimer" className={styles.link}>Disclaimer</Link></li>
               <li><Link href="/about" className={styles.link}>About Us</Link></li>
-              <li><Link href="/football" className={styles.link}>Football Center</Link></li>
               <li><Link href="/contact" className={styles.link}>Contact</Link></li>
             </ul>
           </div>

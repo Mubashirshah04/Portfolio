@@ -36,7 +36,7 @@ function SearchContent() {
         .from("posts")
         .select("id, title, slug, excerpt, featured_image, category")
         .eq("status", "published")
-        .or(`title.ilike.%${query}%,excerpt.ilike.%${query}%,category.ilike.%${query}%`)
+        .or(`title.ilike.%${query}%,excerpt.ilike.%${query}%,category.ilike.%${query}%,tags.cs.{"${query}"}`)
         .order("created_at", { ascending: false });
 
       if (error) {
