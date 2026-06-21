@@ -46,6 +46,12 @@ export default function RootLayout({
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9082080620747102"
           crossOrigin="anonymous"
         ></script>
+        <script
+          src="https://quge5.com/88/tag.min.js"
+          data-zone="252271"
+          async
+          data-cfasync="false"
+        ></script>
       </head>
       <body suppressHydrationWarning>
         <ThemeProvider>
