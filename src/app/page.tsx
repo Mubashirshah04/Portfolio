@@ -4,6 +4,7 @@ import Image from "next/image";
 import styles from "./page.module.css";
 import React from "react";
 import { getCategoryTheme } from "@/utils/categoryTheme";
+import AdsterraAd from "@/components/AdsterraAd";
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   const resolvedParams = await searchParams;
@@ -285,6 +286,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
         </section>
       ) : null}
 
+      <AdsterraAd type="leaderboard" />
+
       {/* Latest Articles Grid */}
       <section className={styles.mainContent}>
         <div className={styles.postsSection}>
@@ -410,6 +413,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
             </div>
           </div>
 
+          <AdsterraAd type="sidebar" />
+
           <div className={styles.toolsWidget}>
             <h3 className={styles.widgetTitle}>Featured Tools</h3>
             <div className={styles.toolsList}>
@@ -453,6 +458,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
               Explore More Tools &rarr;
             </Link>
           </div>
+
+          <AdsterraAd type="sidebar" />
         </aside>
       </section>
     </div>

@@ -7,6 +7,7 @@ import { ShareButtons } from "@/components/ShareButtons";
 import { Metadata } from "next";
 import JsonLd from "@/components/JsonLd";
 import { extractFAQsFromMarkdown } from "@/utils/markdownParser";
+import AdsterraAd from "@/components/AdsterraAd";
 
 import { marked } from "marked";
 
@@ -90,7 +91,43 @@ function renderContent(content: string) {
   };
 
   const html = marked.parse(processedContent, { renderer }) as string;
-  return <div className={styles.articleProse + " prose-content"} dangerouslySetInnerHTML={{ __html: html }} />;
+
+  // Split HTML by top-level closing tags to insert ads in-between blocks
+  const blocks = html.split(/(<\/p>|<\/h2>|<\/h3>|<\/ul>|<\/ol>|<\/blockquote>|<\/pre>)/i);
+  const reconstructed: string[] = [];
+  for (let i = 0; i < blocks.length; i += 2) {
+    const contentBlock = blocks[i];
+    const closingTag = blocks[i + 1] || '';
+    if (contentBlock.trim() || closingTag) {
+      reconstructed.push(contentBlock + closingTag);
+    }
+  }
+
+  return (
+    <div className={styles.articleProse + " prose-content"}>
+      {reconstructed.map((blockHtml, index) => {
+        const blockKey = `block-${index}`;
+        
+        // Strategic ad insertion:
+        // 1. First ad (leaderboard): after the 3rd block (index === 2)
+        // 2. Second ad (sidebar/rectangle): after the 6th block (index === 5) - only if article is longer
+        const shouldShowFirstAd = index === 2;
+        const shouldShowSecondAd = reconstructed.length > 7 && index === 5;
+
+        return (
+          <div key={blockKey}>
+            <div dangerouslySetInnerHTML={{ __html: blockHtml }} />
+            {shouldShowFirstAd && (
+              <AdsterraAd type="leaderboard" />
+            )}
+            {shouldShowSecondAd && (
+              <AdsterraAd type="sidebar" />
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -257,6 +294,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         />
       </div>
 
+      <AdsterraAd type="leaderboard" />
+
       {/* 3. Main Content Area */}
       <div className={styles.contentGrid}>
         {/* Center: Article Body */}
@@ -280,6 +319,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           <div className={styles.articleProse}>
             {renderContent(post.content || "")}
           </div>
+
+          <AdsterraAd type="native" />
 
           {/* Tags */}
           {post.tags && post.tags.length > 0 && (
@@ -381,6 +422,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
              </div>
           </div>
 
+          <AdsterraAd type="sidebar" />
+
           <div className={styles.widget}>
              <h3 className={styles.widgetHeader}>📂 Categories</h3>
              <div className={styles.catGrid}>
@@ -435,6 +478,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               Explore More Tools &rarr;
             </Link>
           </div>
+
+          <AdsterraAd type="sidebar" />
         </aside>
       </div>
 
