@@ -5,6 +5,7 @@ import { Navbar } from "../components/Navbar";
 import { Footer } from "../components/Footer";
 import { AdminBar } from "../components/AdminBar";
 import { AnalyticsTracker } from "../components/AnalyticsTracker";
+import DirectLinkHandler from "../components/DirectLinkHandler";
 import "./globals.css";
 
 const inter = Inter({
@@ -46,15 +47,20 @@ export default function RootLayout({
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9082080620747102"
           crossOrigin="anonymous"
         ></script>
-        <script
-          src="https://quge5.com/88/tag.min.js"
-          data-zone="252271"
-          async
-          data-cfasync="false"
-        ></script>
+
+        <script dangerouslySetInnerHTML={{
+          __html: `(function(s){s.dataset.zone='11199570',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))`
+        }} />
+        <script dangerouslySetInnerHTML={{
+          __html: `(function(s){s.dataset.zone='11199601',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))`
+        }} />
+        <script dangerouslySetInnerHTML={{
+          __html: `(function(s){s.dataset.zone='11199700',s.src='https://al5sm.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))`
+        }} />
       </head>
       <body suppressHydrationWarning>
         <ThemeProvider>
+          <DirectLinkHandler />
           <AdminBar />
           <AnalyticsTracker />
           <Navbar />
