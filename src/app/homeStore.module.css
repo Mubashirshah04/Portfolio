@@ -1,0 +1,439 @@
+/* ============================================
+   Uptodown-Style Storefront - Exact Color Match
+   Colors: #1F4E5A (dark teal), #00aad5 (accent), #7F949A (gray), white bg
+   ============================================ */
+
+.page {
+  background: #ffffff;
+  min-height: 100vh;
+  font-family: 'Inter', 'Segoe UI', sans-serif;
+}
+
+/* ─── CATEGORY FILTER NAV BAR ─── */
+.catNav {
+  background: #ffffff;
+  border-bottom: 1px solid #e8ecee;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.04);
+  position: sticky;
+  top: 70px; /* below the site header */
+  z-index: 10;
+}
+
+.catNavInner {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0 16px;
+}
+
+.catNavInner::-webkit-scrollbar { display: none; }
+
+.catLink {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #7F949A;
+  padding: 0 16px;
+  height: 44px;
+  white-space: nowrap;
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.catLink:hover,
+.catLinkActive {
+  color: #1F4E5A;
+  border-bottom-color: #00aad5;
+}
+
+/* ─── MAIN CONTENT WRAPPER ─── */
+.wrap {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 16px 40px;
+}
+
+/* ─── SECTION BLOCK ─── */
+.section {
+  margin: 28px 0 0 0;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0 12px 0;
+}
+
+.sectionTitle {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1F4E5A;
+  letter-spacing: -0.01em;
+}
+
+.sectionMore {
+  font-size: 12px;
+  font-weight: 600;
+  color: #00aad5;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: opacity 0.2s;
+}
+
+.sectionMore:hover { opacity: 0.75; }
+
+/* ─── HORIZONTAL SCROLL ROW ─── */
+.row {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 10px;
+  -webkit-overflow-scrolling: touch;
+  position: relative;
+}
+
+.row::-webkit-scrollbar { display: none; }
+
+/* ─── STANDARD ITEM (100px wide – exact Uptodown clone) ─── */
+.item {
+  flex-shrink: 0;
+  width: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.item:hover { transform: translateY(-3px); }
+.item:hover .itemFig { box-shadow: 0 6px 18px rgba(0,170,213,0.15); }
+
+.itemFig {
+  width: 100px;
+  height: 100px;
+  margin-bottom: 10px;
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #f0f4f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: box-shadow 0.2s ease;
+}
+
+.itemImg {
+  width: 100px !important;
+  height: 100px !important;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.itemPlaceholder {
+  font-size: 36px;
+  font-weight: 800;
+  color: #00aad5;
+  line-height: 1;
+}
+
+.itemName {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1F4E5A;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+  line-height: 1.3;
+}
+
+.itemDesc {
+  font-size: 11px;
+  color: #7F949A;
+  margin-top: 4px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.3;
+}
+
+/* ─── FEATURED / PROMO ITEM (215px wide) ─── */
+.promoItem {
+  flex-shrink: 0;
+  width: 215px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.promoItem:hover { transform: translateY(-3px); }
+
+.promoBanner {
+  width: 215px;
+  height: 120px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #1F4E5A 0%, #00aad5 100%);
+  position: relative;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  transition: box-shadow 0.2s ease;
+}
+
+.promoItem:hover .promoBanner {
+  box-shadow: 0 8px 24px rgba(0,170,213,0.2);
+}
+
+.promoBannerImg {
+  width: 215px !important;
+  height: 120px !important;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.promoBannerPlaceholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 28px;
+}
+
+.promoMeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.promoIcon {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #f0f4f5;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.promoIconImg {
+  width: 40px !important;
+  height: 40px !important;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.promoIconPlaceholder {
+  font-size: 20px;
+  font-weight: 800;
+  color: #00aad5;
+}
+
+.promoInfo { flex: 1; min-width: 0; }
+
+.promoName {
+  font-size: 12px;
+  font-weight: 700;
+  color: #1F4E5A;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.promoDesc {
+  font-size: 11px;
+  color: #7F949A;
+  margin-top: 3px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ─── CATEGORY HUB GRID ─── */
+.hubGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin: 24px 0 0 0;
+}
+
+@media (min-width: 480px) {
+  .hubGrid { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (min-width: 768px) {
+  .hubGrid { grid-template-columns: repeat(5, 1fr); }
+}
+
+.hubCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px 12px;
+  border-radius: 12px;
+  background: #f5f8f9;
+  border: 1px solid #e8ecee;
+  text-align: center;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.hubCard:hover {
+  background: #eaf6fa;
+  border-color: #00aad5;
+  transform: translateY(-2px);
+}
+
+.hubEmoji { font-size: 28px; }
+
+.hubLabel {
+  font-size: 12px;
+  font-weight: 700;
+  color: #1F4E5A;
+  line-height: 1.2;
+}
+
+.hubCount {
+  font-size: 11px;
+  color: #7F949A;
+  font-weight: 600;
+}
+
+/* ─── H1 HERO SEARCH ─── */
+.heroSearch {
+  background: linear-gradient(135deg, #f5f8f9 0%, #e8f4f8 100%);
+  border-bottom: 1px solid #dde6e9;
+  padding: 32px 16px;
+}
+
+.heroSearchInner {
+  max-width: 700px;
+  margin: 0 auto;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.heroH1 {
+  font-size: 28px;
+  font-weight: 800;
+  color: #1F4E5A;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.heroSubtitle {
+  font-size: 14px;
+  color: #7F949A;
+  margin-top: -10px;
+  font-weight: 500;
+}
+
+.searchBox {
+  position: relative;
+  width: 100%;
+  max-width: 580px;
+}
+
+.searchBoxIcon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #7F949A;
+  pointer-events: none;
+}
+
+.searchBoxInput {
+  width: 100%;
+  padding: 14px 16px 14px 46px !important;
+  font-size: 15px;
+  border: 2px solid #dde6e9;
+  border-radius: 50px;
+  background: #ffffff;
+  color: #1F4E5A;
+  font-weight: 500;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.searchBoxInput:focus {
+  border-color: #00aad5;
+  box-shadow: 0 0 0 4px rgba(0, 170, 213, 0.1);
+}
+
+.trendTags {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.trendLabel {
+  font-size: 11px;
+  font-weight: 700;
+  color: #7F949A;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.trendTag {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 20px;
+  background: #ffffff;
+  border: 1px solid #dde6e9;
+  color: #1F4E5A;
+  transition: all 0.15s ease;
+  cursor: pointer;
+}
+
+.trendTag:hover {
+  background: #00aad5;
+  border-color: #00aad5;
+  color: #ffffff;
+}
+
+/* ─── DIVIDER ─── */
+.divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, #dde6e9 20%, #dde6e9 80%, transparent 100%);
+  margin: 36px 0 8px;
+}
+
+/* ─── RESPONSIVE ADJUSTMENTS ─── */
+@media (min-width: 1024px) {
+  .heroH1 { font-size: 36px; }
+  .heroSearch { padding: 48px 16px; }
+  .wrap { padding: 0 24px 60px; }
+  .section { margin: 36px 0 0 0; }
+  .promoItem { width: 260px; }
+  .promoBanner { width: 260px; height: 148px; }
+  .promoBannerImg { width: 260px !important; height: 148px !important; }
+}

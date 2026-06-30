@@ -1,119 +1,89 @@
-import Link from "next/link";
-import styles from "./page.module.css";
-import { createClient } from "@/utils/supabase/server";
+import React from "react";
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import { Metadata } from "next";
+import { getCategoryBySlug, categories } from "@/lib/categories";
+import { getToolsByCategory } from "@/lib/tools";
 
-export async function generateMetadata(
-  { params }: { params: Promise<{ slug: string }> }
-): Promise<Metadata> {
+interface CategoryPageProps {
+  params: Promise<{ slug: string }>;
+}
+
+export async function generateStaticParams() {
+  return categories.map((c) => ({ slug: c.slug }));
+}
+
+export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const supabase = await createClient();
-
-  const { data: category } = await supabase
-    .from("categories")
-    .select("name")
-    .eq("slug", slug)
-    .single();
-
-  if (!category) {
-    return {
-      title: "Category Not Found - Shah Insights",
-    };
-  }
+  const cat = getCategoryBySlug(slug);
+  if (!cat) return {};
 
   return {
-    title: `${category.name} Articles & Guides - Shah Insights`,
-    description: `Read the latest, research-based guides and actionable articles about ${category.name} on Shah Insights. Discover digital skills and earning opportunities.`,
+    title: cat.metaTitle,
+    description: cat.metaDescription,
+    alternates: {
+      canonical: `http://localhost:3000/category/${cat.slug}`,
+    },
+    openGraph: {
+      title: cat.metaTitle,
+      description: cat.metaDescription,
+      url: `http://localhost:3000/category/${cat.slug}`,
+    },
   };
 }
 
-const DEFAULT_IMAGE = "https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=600";
-
-export default async function CategoryPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function CategoryPage({ params }: CategoryPageProps) {
   const { slug } = await params;
-  const supabase = await createClient();
-
-  // Find the category (or subcategory) by slug
-  const { data: category } = await supabase
-    .from("categories")
-    .select("id, name, slug, parent_id")
-    .eq("slug", slug)
-    .single();
-
-  if (!category) notFound();
-
-  // Get subcategories if this is a parent category
-  const { data: subcategories } = await supabase
-    .from("categories")
-    .select("id, name, slug")
-    .eq("parent_id", category.id)
-    .order("sort_order", { ascending: true });
-
-  // Fetch posts from this category AND any of its subcategories
-  const categoryNames = [category.name];
-  if (subcategories && subcategories.length > 0) {
-    subcategories.forEach(s => categoryNames.push(s.name));
+  const cat = getCategoryBySlug(slug);
+  if (!cat) {
+    notFound();
   }
 
-  const { data: posts } = await supabase
-    .from("posts")
-    .select("id, title, slug, excerpt, featured_image, category, created_at")
-    .eq("status", "published")
-    .in("category", categoryNames)
-    .order("created_at", { ascending: false });
-
-  const formatDate = (d: string) =>
-    new Date(d).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
-
-  // Get parent category info if this is a subcategory
-  const { data: parentCategory } = category.parent_id
-    ? await supabase.from("categories").select("name, slug").eq("id", category.parent_id).single()
-    : { data: null };
+  const categoryTools = getToolsByCategory(cat.slug);
 
   return (
-    <div className={styles.container}>
-      {/* Subcategories pills (if parent category) */}
-      {subcategories && subcategories.length > 0 && (
-        <div className={styles.subcategoryPills}>
-          <Link href={`/category/${category.slug}`} className={`${styles.pill} ${styles.pillActive}`}>
-            All {category.name}
-          </Link>
-          {subcategories.map(sub => (
-            <Link key={sub.id} href={`/category/${sub.slug}`} className={styles.pill}>
-              {sub.name}
-            </Link>
-          ))}
+    <div className="page-wrap">
+      <main className="container" style={{ padding: "3rem 1.5rem" }}>
+        
+        {/* Breadcrumb */}
+        <div className="tool-page__breadcrumb" style={{ marginBottom: "1.5rem" }}>
+          <Link href="/">Home</Link>
+          <span>/</span>
+          <span style={{ color: "var(--text-primary)", fontWeight: 600 }}>{cat.name}</span>
         </div>
-      )}
 
-      {/* Posts Grid */}
-      {posts && posts.length > 0 ? (
-        <div className={styles.grid}>
-          {posts.map(post => (
-            <Link href={`/blog/${post.slug}`} key={post.id} className={styles.card}>
-              <div className={styles.imageWrapper}>
-                <img src={post.featured_image || DEFAULT_IMAGE} alt={post.title} className={styles.image} />
-              </div>
-              <div className={styles.content}>
-                <span className={styles.categoryBadge}>{post.category}</span>
-                <h2 className={styles.postTitle}>{post.title}</h2>
-                {post.excerpt && <p className={styles.postExcerpt}>{post.excerpt}</p>}
-                <div className={styles.postMeta}>
-                  <span>{formatDate(post.created_at)}</span>
-                  <span className={styles.readMore}>Read Article →</span>
-                </div>
-              </div>
-            </Link>
-          ))}
-        </div>
-      ) : (
-        <div className={styles.empty}>
-          <h2>No posts yet in {category.name}</h2>
-          <p>Check back soon — new articles are being added regularly.</p>
-          <Link href="/" className={styles.backHome}>← Back to Homepage</Link>
-        </div>
-      )}
+        {/* Category Header */}
+        <header style={{ marginBottom: "3rem" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "1rem", marginBottom: "0.5rem" }}>
+            <span style={{ fontSize: "2.5rem" }}>{cat.icon}</span>
+            <h1 style={{ fontSize: "2.25rem", fontWeight: 900 }}>{cat.name}</h1>
+          </div>
+          <p style={{ fontSize: "1.1rem", color: "var(--text-secondary)", maxWidth: "700px" }}>
+            {cat.description}
+          </p>
+        </header>
+
+        {/* Category Tools Grid */}
+        {categoryTools.length > 0 ? (
+          <div className="tools-grid">
+            {categoryTools.map((tool) => (
+              <Link key={tool.slug} href={`/tools/${tool.slug}`} className="tool-card">
+                <div className="tool-card__icon">{tool.icon}</div>
+                <h3 className="tool-card__title">{tool.title}</h3>
+                <p className="tool-card__desc">{tool.shortDesc}</p>
+                {tool.popular && <span className="tool-card__badge badge-hot">Popular</span>}
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <div style={{ padding: "4rem 2rem", textAlign: "center", border: "1.5px dashed var(--border-color)", borderRadius: "12px", color: "var(--text-muted)" }}>
+            <span style={{ fontSize: "2rem" }}>📂</span>
+            <p style={{ marginTop: "0.5rem" }}>No tools are currently configured under this category.</p>
+            <Link href="/" className="btn btn-primary mt-4">Back to Homepage</Link>
+          </div>
+        )}
+
+      </main>
     </div>
   );
 }

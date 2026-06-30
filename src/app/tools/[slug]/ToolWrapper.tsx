@@ -1,0 +1,78 @@
+"use client";
+import React from "react";
+import dynamic from "next/dynamic";
+
+// Loading Skeletons
+const Loading = () => (
+  <div style={{ padding: "3rem", display: "flex", flexDirection: "column", gap: "1rem" }}>
+    <div className="skeleton" style={{ height: "40px", width: "40%" }}></div>
+    <div className="skeleton" style={{ height: "180px", width: "100%" }}></div>
+    <div className="skeleton" style={{ height: "46px", width: "20%" }}></div>
+  </div>
+);
+
+// Map slugs to dynamic component imports
+const components: Record<string, React.ComponentType<any>> = {
+  // AI Tools
+  "ai-summarizer": dynamic(() => import("@/components/tools/ai/AiSummarizer"), { loading: Loading, ssr: false }),
+  "ai-paraphraser": dynamic(() => import("@/components/tools/ai/AiParaphraser"), { loading: Loading, ssr: false }),
+  "ai-grammar-checker": dynamic(() => import("@/components/tools/ai/AiGrammarChecker"), { loading: Loading, ssr: false }),
+  "ai-email-writer": dynamic(() => import("@/components/tools/ai/AiEmailWriter"), { loading: Loading, ssr: false }),
+  "ai-translator": dynamic(() => import("@/components/tools/ai/AiTranslator"), { loading: Loading, ssr: false }),
+  "ai-humanizer": dynamic(() => import("@/components/tools/ai/AiHumanizer"), { loading: Loading, ssr: false }),
+
+  // Image Tools
+  "image-compressor": dynamic(() => import("@/components/tools/image/ImageCompressor"), { loading: Loading, ssr: false }),
+  "image-resizer": dynamic(() => import("@/components/tools/image/ImageResizer"), { loading: Loading, ssr: false }),
+  "background-remover": dynamic(() => import("@/components/tools/image/BackgroundRemover"), { loading: Loading, ssr: false }),
+  "png-to-jpg": dynamic(() => import("@/components/tools/image/PngToJpg"), { loading: Loading, ssr: false }),
+  "jpg-to-png": dynamic(() => import("@/components/tools/image/JpgToPng"), { loading: Loading, ssr: false }),
+  "webp-converter": dynamic(() => import("@/components/tools/image/WebpConverter"), { loading: Loading, ssr: false }),
+  "image-cropper": dynamic(() => import("@/components/tools/image/ImageCropper"), { loading: Loading, ssr: false }),
+  "image-rotator": dynamic(() => import("@/components/tools/image/ImageRotator"), { loading: Loading, ssr: false }),
+
+  // PDF Tools
+  "merge-pdf": dynamic(() => import("@/components/tools/pdf/MergePdf"), { loading: Loading, ssr: false }),
+  "split-pdf": dynamic(() => import("@/components/tools/pdf/SplitPdf"), { loading: Loading, ssr: false }),
+  "compress-pdf": dynamic(() => import("@/components/tools/pdf/CompressPdf"), { loading: Loading, ssr: false }),
+  "rotate-pdf": dynamic(() => import("@/components/tools/pdf/RotatePdf"), { loading: Loading, ssr: false }),
+  "pdf-to-image": dynamic(() => import("@/components/tools/pdf/PdfToImage"), { loading: Loading, ssr: false }),
+
+  // Developer Tools
+  "json-formatter": dynamic(() => import("@/components/tools/developer/JsonFormatter"), { loading: Loading, ssr: false }),
+  "base64-encoder-decoder": dynamic(() => import("@/components/tools/developer/Base64EncoderDecoder"), { loading: Loading, ssr: false }),
+  "url-encoder-decoder": dynamic(() => import("@/components/tools/developer/UrlEncoderDecoder"), { loading: Loading, ssr: false }),
+  "uuid-generator": dynamic(() => import("@/components/tools/developer/UuidGenerator"), { loading: Loading, ssr: false }),
+  "hash-generator": dynamic(() => import("@/components/tools/developer/HashGenerator"), { loading: Loading, ssr: false }),
+  "jwt-decoder": dynamic(() => import("@/components/tools/developer/JwtDecoder"), { loading: Loading, ssr: false }),
+  "regex-tester": dynamic(() => import("@/components/tools/developer/RegexTester"), { loading: Loading, ssr: false }),
+  "markdown-preview": dynamic(() => import("@/components/tools/developer/MarkdownPreview"), { loading: Loading, ssr: false }),
+
+  // Text Tools
+  "word-counter": dynamic(() => import("@/components/tools/text/WordCounter"), { loading: Loading, ssr: false }),
+  "case-converter": dynamic(() => import("@/components/tools/text/CaseConverter"), { loading: Loading, ssr: false }),
+  "lorem-ipsum": dynamic(() => import("@/components/tools/text/LoremIpsum"), { loading: Loading, ssr: false }),
+  "slug-generator": dynamic(() => import("@/components/tools/text/SlugGenerator"), { loading: Loading, ssr: false }),
+  "remove-duplicate-lines": dynamic(() => import("@/components/tools/text/RemoveDuplicates"), { loading: Loading, ssr: false }),
+
+  // Calculators
+  "age-calculator": dynamic(() => import("@/components/tools/calculators/AgeCalculator"), { loading: Loading, ssr: false }),
+  "bmi-calculator": dynamic(() => import("@/components/tools/calculators/BmiCalculator"), { loading: Loading, ssr: false }),
+  "percentage-calculator": dynamic(() => import("@/components/tools/calculators/PercentageCalculator"), { loading: Loading, ssr: false }),
+  "loan-calculator": dynamic(() => import("@/components/tools/calculators/LoanCalculator"), { loading: Loading, ssr: false }),
+  "gst-calculator": dynamic(() => import("@/components/tools/calculators/GstCalculator"), { loading: Loading, ssr: false }),
+
+  // SEO Tools
+  "meta-tag-generator": dynamic(() => import("@/components/tools/seo/MetaTagGenerator"), { loading: Loading, ssr: false }),
+  "open-graph-generator": dynamic(() => import("@/components/tools/seo/OpenGraphGenerator"), { loading: Loading, ssr: false }),
+  "robots-txt-generator": dynamic(() => import("@/components/tools/seo/RobotsGenerator"), { loading: Loading, ssr: false }),
+  "keyword-density": dynamic(() => import("@/components/tools/seo/KeywordDensity"), { loading: Loading, ssr: false }),
+};
+
+export default function ToolWrapper({ slug }: { slug: string }) {
+  const Comp = components[slug];
+  if (!Comp) {
+    return <div style={{ padding: "2rem", color: "var(--brand-danger)", fontWeight: 600 }}>This tool component could not be found or loaded.</div>;
+  }
+  return <Comp />;
+}

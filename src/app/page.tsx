@@ -1,467 +1,264 @@
-import { createClient } from "@/utils/supabase/server";
+"use client";
+
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import styles from "./page.module.css";
-import React from "react";
-import { getCategoryTheme } from "@/utils/categoryTheme";
-import AdsterraAd from "@/components/AdsterraAd";
+import { tools, searchTools, getToolsByCategory } from "@/lib/tools";
+import { categories } from "@/lib/categories";
+import { Search, ArrowRight, Shield, Zap, Globe, Sparkles } from "lucide-react";
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
-  const resolvedParams = await searchParams;
-  const currentPage = Number(resolvedParams.page) || 1;
-  const pageSize = 6;
-  
-  const supabase = await createClient();
+/* ── category icon map ── */
+const CAT_EMOJI: Record<string, string> = {
+  "ai-tools": "🤖",
+  "image-tools": "🖼️",
+  "pdf-tools": "📄",
+  "developer-tools": "⌨️",
+  "seo-tools": "📈",
+  "text-tools": "📝",
+  "calculators": "🧮",
+  "unit-converters": "🔄",
+  "color-tools": "🎨",
+  "encoding-tools": "🔐",
+  "json-tools": "{ }",
+  "security-tools": "🛡️",
+};
 
-  // Get total count for pagination
-  const { count: totalPostsCount } = await supabase
-    .from("posts")
-    .select("*", { count: "exact", head: true })
-    .eq("status", "published");
+export default function Home() {
+  const [q, setQ] = useState("");
+  const [hits, setHits] = useState<ReturnType<typeof searchTools>>([]);
+  const [dropOpen, setDropOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
 
-  const totalCount = totalPostsCount || 0;
-  const totalPages = Math.max(1, Math.ceil((totalCount - 1) / pageSize));
+  // Sidebar Search states
+  const [sideQ, setSideQ] = useState("");
+  const [sideHits, setSideHits] = useState<ReturnType<typeof searchTools>>([]);
+  const [sideDropOpen, setSideDropOpen] = useState(false);
+  const sideRef = useRef<HTMLDivElement>(null);
 
-  // Get parent categories for sidebar and for resolving subcategory mapping
-  const { data: sidebarCategories } = await supabase
-    .from("categories")
-    .select("id, name, slug, parent_id")
-    .order("name", { ascending: true });
+  useEffect(() => {
+    if (q.trim().length > 1) { setHits(searchTools(q).slice(0, 8)); setDropOpen(true); }
+    else { setHits([]); setDropOpen(false); }
+  }, [q]);
 
-  // Create a map of subcategories to parent category names for proper grouping
-  const categoryToParentMap: Record<string, string> = {};
-  if (sidebarCategories) {
-    sidebarCategories.forEach(cat => {
-      let parentName = cat.name;
-      if (cat.parent_id) {
-        const parent = sidebarCategories.find(p => p.id === cat.parent_id);
-        if (parent) {
-          parentName = parent.name;
-        }
-      }
-      categoryToParentMap[cat.name.toLowerCase()] = parentName.toLowerCase();
-    });
-  }
+  useEffect(() => {
+    if (sideQ.trim().length > 1) { setSideHits(searchTools(sideQ).slice(0, 6)); setSideDropOpen(true); }
+    else { setSideHits([]); setSideDropOpen(false); }
+  }, [sideQ]);
 
-  // Featured post and list source for Bento Grid (page 1)
-  let featuredPost = null;
-  let allLatestPosts: any[] = [];
-  if (currentPage === 1) {
-    const { data } = await supabase
-      .from("posts")
-      .select("id, title, slug, excerpt, featured_image, category, created_at")
-      .eq("status", "published")
-      .order("created_at", { ascending: false })
-      .limit(150); // Increased limit to 150 to ensure we capture all older posts across all categories
-    allLatestPosts = data || [];
-    featuredPost = allLatestPosts[0] || null;
-  }
-
-  // Latest posts range calculation (for subpages or default fallback)
-  const from = ((currentPage - 1) * pageSize) + 1;
-  const to = from + pageSize - 1;
-
-  const { data: latestPosts } = await supabase
-    .from("posts")
-    .select("id, title, slug, excerpt, featured_image, category, created_at")
-    .eq("status", "published")
-    .order("created_at", { ascending: false })
-    .range(from, to);
-
-  // Categorize posts dynamically by their parent category for up to 7 homepage sections
-  const gridSourcePosts = allLatestPosts.slice(1); // Exclude the main featured post
-  const trendingPosts = currentPage === 1 ? allLatestPosts.slice(1, 5) : [];
-
-  const categoryGroups: Record<string, { id: string; name: string; slug: string; posts: any[] }> = {};
-
-  // Initialize groups for known parent categories
-  const parentCats = sidebarCategories ? sidebarCategories.filter(c => !c.parent_id) : [];
-  parentCats.forEach(cat => {
-    categoryGroups[cat.id] = {
-      id: cat.id,
-      name: cat.name,
-      slug: cat.slug,
-      posts: []
+  useEffect(() => {
+    const fn = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setDropOpen(false);
+      if (sideRef.current && !sideRef.current.contains(e.target as Node)) setSideDropOpen(false);
     };
-  });
+    document.addEventListener("mousedown", fn);
+    return () => document.removeEventListener("mousedown", fn);
+  }, []);
 
-  gridSourcePosts.forEach(post => {
-    if (!post.category) return;
-    
-    // Find category in the database
-    const catName = post.category.trim();
-    const catRecord = sidebarCategories?.find(c => c.name.toLowerCase() === catName.toLowerCase());
-    
-    if (catRecord) {
-      // If it's a subcategory, find its parent
-      const parentId = catRecord.parent_id || catRecord.id;
-      const parentRecord = sidebarCategories?.find(c => c.id === parentId) || catRecord;
-      
-      if (categoryGroups[parentRecord.id]) {
-        categoryGroups[parentRecord.id].posts.push(post);
-      } else {
-        categoryGroups[parentRecord.id] = {
-          id: parentRecord.id,
-          name: parentRecord.name,
-          slug: parentRecord.slug,
-          posts: [post]
-        };
-      }
-    } else {
-      // Custom category text not in database (e.g. Cricket, Politics)
-      const slug = catName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-      const customId = `custom-${slug}`;
-      if (categoryGroups[customId]) {
-        categoryGroups[customId].posts.push(post);
-      } else {
-        categoryGroups[customId] = {
-          id: customId,
-          name: catName,
-          slug: slug,
-          posts: [post]
-        };
-      }
-    }
-  });
-
-  const CATEGORY_COLORS: Record<string, string> = {
-    "ai-tools": "#8b5cf6", // Purple
-    "creator-news": "#ff8c00", // Dark Orange
-    "online-earning": "#10b981", // Green
-    "scholarships-2026": "#3b82f6", // Blue
-    "govt-schemes-2026": "#06b6d4", // Cyan
-    "mobile-apps": "#ec4899", // Pink
-    "news": "#ef4444", // Red
-  };
-
-  const getAccentColor = (slug: string) => {
-    return CATEGORY_COLORS[slug.toLowerCase()] || "#3b82f6";
-  };
-
-  // Filter out groups without posts, sort them by latest post date, and limit to 7 sections
-  const activeSections = Object.values(categoryGroups)
-    .filter(g => g.posts.length > 0)
-    .map(g => {
-      const latestTime = Math.max(...g.posts.map(p => new Date(p.created_at).getTime()));
-      return { 
-        id: g.id,
-        title: g.name,
-        slug: g.slug,
-        posts: g.posts,
-        accent: getAccentColor(g.slug),
-        latestTime 
-      };
-    })
-    .sort((a, b) => b.latestTime - a.latestTime)
-    .slice(0, 7);
-
-  const hasBentoSections = currentPage === 1 && activeSections.length > 0;
-
-  const formatDate = (d: string) =>
-    new Date(d).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
-
-  const DEFAULT_IMAGE = "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=1200&auto=format&fit=crop";
-
-  const renderBentoSection = (title: string, posts: any[], accentColor: string, viewAllSlug: string) => {
-    if (posts.length === 0) return null;
-    
-    return (
-      <div className={styles.bentoGridSection} style={{ '--section-color': accentColor } as React.CSSProperties}>
-        <div className={styles.bentoGridHeader}>
-          <h2>{title}</h2>
-          <Link href={`/category/${viewAllSlug}`} className={styles.viewAllLink}>
-            View All &rarr;
-          </Link>
-        </div>
-        <div className={styles.bentoGrid}>
-          {posts.slice(0, 3).map((post: any, index: number) => {
-            const cardTheme = getCategoryTheme(post.category);
-            return (
-              <Link 
-                key={post.id} 
-                href={`/blog/${post.slug}`} 
-                className={styles.postCard}
-                style={{
-                  '--category-text': cardTheme.text,
-                  '--category-bg': cardTheme.bg,
-                  '--category-border': cardTheme.border,
-                  '--category-solid': cardTheme.solid,
-                  '--category-glow': cardTheme.glow,
-                } as React.CSSProperties}
-              >
-                <div className={styles.postImageWrapper}>
-                  <Image
-                    src={post.featured_image || DEFAULT_IMAGE}
-                    alt={post.title}
-                    className={styles.postImage}
-                    width={400}
-                    height={250}
-                  />
-                </div>
-                <div className={styles.postCardContent}>
-                  <span className={styles.categoryText}>{post.category || "General"}</span>
-                  <h3 className={styles.postTitle}>{post.title}</h3>
-                  {post.excerpt && <p className={styles.postExcerpt}>{post.excerpt}</p>}
-                  <span className={styles.postDate}>{formatDate(post.created_at)}</span>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-      </div>
-    );
-  };
-
-  const featTheme = featuredPost ? getCategoryTheme(featuredPost.category) : null;
+  /* only show categories that actually have tools */
+  const activeCats = categories.filter(
+    (c) => tools.some((t) => t.category === c.slug)
+  );
 
   return (
-    <div className={styles.container}>
-      {/* Hero / Featured - Only on Page 1 */}
-      {currentPage === 1 && featuredPost ? (
-        <section className={styles.heroSection}>
-          <Link 
-            href={`/blog/${featuredPost.slug}`} 
-            className={styles.featuredCard}
-            style={featTheme ? {
-              '--category-text': featTheme.text,
-              '--category-bg': featTheme.bg,
-              '--category-border': featTheme.border,
-              '--category-solid': featTheme.solid,
-              '--category-glow': featTheme.glow,
-            } as React.CSSProperties : undefined}
-          >
-            <div className={styles.featuredImageWrapper}>
-              <Image
-                src={featuredPost.featured_image || DEFAULT_IMAGE}
-                alt={featuredPost.title}
-                className={styles.image}
-                width={800}
-                height={450}
-                priority
-                quality={85}
-              />
-              <div className={styles.featuredOverlay}></div>
-            </div>
-            <div className={styles.featuredContent}>
-              {featuredPost.category && <span className={styles.tag}>{featuredPost.category}</span>}
-              <h1 className={styles.featuredTitle}>{featuredPost.title}</h1>
-              {featuredPost.excerpt && <p className={styles.featuredExcerpt}>{featuredPost.excerpt}</p>}
-            </div>
-          </Link>
+    <>
+      {/* ═══════════════════════════════════════════════
+          HERO
+          ═══════════════════════════════════════════════ */}
+      <section className="hero">
+        <div className="wrap">
+          <span className="hero__pill">⚡ 40+ Free Tools — No Signup Required</span>
+          <h1 className="hero__h1">
+            Free Online <span>AI, PDF, Image</span><br />
+            &amp; Developer Tools
+          </h1>
+          <p className="hero__p">
+            Browser-based tools for writing, editing, converting, and building.
+            100% private — your files never leave your device.
+          </p>
 
-          <div className={styles.trendingSidebar}>
-            <h2 className={styles.sectionTitle}>Trending Now</h2>
-            <div className={styles.trendingList}>
-              {trendingPosts.map((post: any) => {
-                const trendTheme = getCategoryTheme(post.category);
-                return (
-                  <div key={post.id} className={styles.trendingItem}>
-                    <div className={styles.trendingImageWrapper}>
-                      <Image 
-                        src={post.featured_image || DEFAULT_IMAGE} 
-                        alt="icon" 
-                        className={styles.trendingThumb}
-                        width={100}
-                        height={70}
-                      />
+          {/* Search */}
+          <div className="hero-search" ref={ref}>
+            <Search size={18} className="hero-search__icon" />
+            <input
+              type="text"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              className="hero-search__input"
+              placeholder="Search tools — e.g. merge pdf, compress image, json formatter..."
+              autoComplete="off"
+            />
+            {dropOpen && hits.length > 0 && (
+              <div className="hero-search__drop">
+                {hits.map((t) => (
+                  <Link key={t.slug} href={`/tools/${t.slug}`}
+                    className="hero-search__hit"
+                    onClick={() => { setDropOpen(false); setQ(""); }}>
+                    <span className="hero-search__hit-icon">{t.icon}</span>
+                    <div>
+                      <div className="hero-search__hit-name">{t.title}</div>
+                      <div className="hero-search__hit-cat">{t.category.replace(/-/g, " ")}</div>
                     </div>
-                    <div className={styles.trendingItemContent}>
-                      <Link href={`/blog/${post.slug}`} className={styles.trendingTitle}>
-                        {post.title}
-                      </Link>
-                      <span className={styles.trendingItemMeta}>
-                        {formatDate(post.created_at)} • <span style={{ color: trendTheme.solid, fontWeight: 600 }}>{post.category || "General"}</span>
-                      </span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
-        </section>
-      ) : currentPage === 1 && !featuredPost ? (
-        <section className={styles.emptyHero}>
-          <h1>Welcome to Shah Insights</h1>
-          <p>No posts yet. <Link href="/admin/posts/new">Create your first post →</Link></p>
-        </section>
-      ) : null}
 
-      <AdsterraAd type="leaderboard" />
+          {/* Trust pills */}
+          <div className="hero__trust">
+            <span><Shield size={14} /> Private &amp; Secure</span>
+            <span><Zap size={14} /> Instant Results</span>
+            <span><Globe size={14} /> Works Everywhere</span>
+            <span><Sparkles size={14} /> AI Powered</span>
+          </div>
+        </div>
+      </section>
 
-      {/* Latest Articles Grid */}
-      <section className={styles.mainContent}>
-        <div className={styles.postsSection}>
-          {hasBentoSections ? (
-            <div className={styles.bentoContainer}>
-              {activeSections.map((sec) => (
-                <React.Fragment key={sec.id}>
-                  {renderBentoSection(sec.title, sec.posts, sec.accent, sec.slug)}
-                </React.Fragment>
-              ))}
-
-              {/* Pagination (if multi-page, for SEO crawlers and deep linking) */}
-              {totalPages > 1 && (
-                <div className={styles.pagination}>
-                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-                    <Link 
-                      key={p} 
-                      href={`/?page=${p}`} 
-                      className={`${styles.pageBtn} ${currentPage === p ? styles.activePage : ""}`}
-                    >
-                      {p}
-                    </Link>
-                  ))}
-                  {currentPage < totalPages && (
-                    <Link href={`/?page=${currentPage + 1}`} className={styles.pageBtn}>
-                      Next &rarr;
-                    </Link>
-                  )}
-                </div>
-              )}
-            </div>
-          ) : (
-            <>
-              <h2 className={styles.sectionTitle}>
-                {currentPage === 1 ? "Latest Stories" : `More Stories - Page ${currentPage}`}
-              </h2>
-              
-              {latestPosts && latestPosts.length > 0 ? (
-                <>
-                  <div className={styles.postsGrid}>
-                    {latestPosts.map(post => {
-                      const cardTheme = getCategoryTheme(post.category);
-                      return (
-                        <Link 
-                          key={post.id} 
-                          href={`/blog/${post.slug}`} 
-                          className={styles.postCard}
-                          style={{
-                            '--category-text': cardTheme.text,
-                            '--category-bg': cardTheme.bg,
-                            '--category-border': cardTheme.border,
-                            '--category-solid': cardTheme.solid,
-                            '--category-glow': cardTheme.glow,
-                          } as React.CSSProperties}
-                        >
-                          <div className={styles.postImageWrapper}>
-                            <Image
-                              src={post.featured_image || DEFAULT_IMAGE}
-                              alt={post.title}
-                              className={styles.postImage}
-                              width={400}
-                              height={250}
-                            />
-                          </div>
-                          <div className={styles.postCardContent}>
-                            <span className={styles.categoryText}>{post.category || "General"}</span>
-                            <h3 className={styles.postTitle}>{post.title}</h3>
-                            {post.excerpt && <p className={styles.postExcerpt}>{post.excerpt}</p>}
-                            <span className={styles.postDate}>{formatDate(post.created_at)}</span>
-                          </div>
-                        </Link>
-                      );
-                    })}
+      {/* ═══════════════════════════════════════════════
+          MAIN DIRECTORY LAYOUT (WITH SIDEBAR)
+          ═══════════════════════════════════════════════ */}
+      <div className="wrap home-layout-container">
+        {/* Main Column */}
+        <div className="home-main-col">
+          <div className="tools-directory">
+            {activeCats.map((cat) => {
+              const catTools = getToolsByCategory(cat.slug);
+              if (catTools.length === 0) return null;
+              return (
+                <section key={cat.slug} className="td-section" id={cat.slug}>
+                  {/* Section header */}
+                  <div className="td-header" style={{ borderLeftColor: cat.color }}>
+                    <span className="td-header__emoji">{CAT_EMOJI[cat.slug] || cat.icon}</span>
+                    <div>
+                      <h2 className="td-header__title">{cat.name}</h2>
+                      <p className="td-header__desc">{cat.description}</p>
+                    </div>
                   </div>
 
-                  {/* Pagination Buttons */}
-                  {totalPages > 1 && (
-                    <div className={styles.pagination}>
-                      {currentPage > 1 && (
-                        <Link href={`/?page=${currentPage - 1}`} className={styles.pageBtn}>
-                          &larr; Prev
-                        </Link>
-                      )}
-                      
-                      {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-                        <Link 
-                          key={p} 
-                          href={`/?page=${p}`} 
-                          className={`${styles.pageBtn} ${currentPage === p ? styles.activePage : ""}`}
-                        >
-                          {p}
-                        </Link>
-                      ))}
-
-                      {currentPage < totalPages && (
-                        <Link href={`/?page=${currentPage + 1}`} className={styles.pageBtn}>
-                          Next &rarr;
-                        </Link>
-                      )}
-                    </div>
-                  )}
-                </>
-              ) : (
-                <p className={styles.widgetText}>No more articles found on this page.</p>
-              )}
-            </>
-          )}
+                  {/* Tool links grid */}
+                  <div className="td-grid">
+                    {catTools.map((tool) => (
+                      <Link key={tool.slug} href={`/tools/${tool.slug}`} className="td-tool">
+                        <span className="td-tool__icon">{tool.icon}</span>
+                        <span className="td-tool__name">{tool.title}</span>
+                        {tool.isNew && <span className="td-tool__badge td-tool__badge--new">NEW</span>}
+                        {tool.popular && !tool.isNew && <span className="td-tool__badge td-tool__badge--pop">★</span>}
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+              );
+            })}
+          </div>
         </div>
 
-        <aside className={styles.sidebar}>
-          <div className={styles.categoriesWidget}>
-            <h3 className={styles.widgetTitle}>Browse by Category</h3>
-            <div className={styles.categoryTags}>
-              {sidebarCategories && sidebarCategories.filter(c => !c.parent_id).map(cat => (
-                <Link
-                  href={`/category/${cat.slug}`}
-                  key={cat.id}
-                  className={styles.categoryTag}
-                >
-                  {cat.name}
-                </Link>
-              ))}
+        {/* Sidebar Column */}
+        <aside className="home-sidebar-col">
+          {/* Search Widget */}
+          <div className="sidebar-widget" ref={sideRef}>
+            <h3 className="sidebar-widget__title">Search With Shah Insights</h3>
+            <div className="sidebar-search-box">
+              <input
+                type="text"
+                value={sideQ}
+                onChange={(e) => setSideQ(e.target.value)}
+                placeholder="Type here to search..."
+                className="sidebar-search-input"
+                autoComplete="off"
+              />
+              <Search size={16} className="sidebar-search-icon" />
+              
+              {sideDropOpen && sideHits.length > 0 && (
+                <div className="sidebar-search-results">
+                  {sideHits.map((t) => (
+                    <Link key={t.slug} href={`/tools/${t.slug}`}
+                      className="sidebar-search-hit"
+                      onClick={() => { setSideDropOpen(false); setSideQ(""); }}>
+                      <span className="sidebar-search-hit-icon">{t.icon}</span>
+                      <span className="sidebar-search-hit-name">{t.title}</span>
+                    </Link>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
-          <AdsterraAd type="sidebar" />
-
-          <div className={styles.toolsWidget}>
-            <h3 className={styles.widgetTitle}>Featured Tools</h3>
-            <div className={styles.toolsList}>
-              <Link href="/tools/youtube-thumbnail-downloader" className={styles.toolItem}>
-                <div className={styles.toolIconWrap}>🎬</div>
-                <div className={styles.toolInfo}>
-                  <h4>YouTube Thumbnail Downloader</h4>
-                  <p>Download high-quality thumbnails</p>
-                </div>
-              </Link>
-              <Link href="/tools/youtube-tag-generator" className={styles.toolItem}>
-                <div className={styles.toolIconWrap}>🏷️</div>
-                <div className={styles.toolInfo}>
-                  <h4>YouTube Tag Generator</h4>
-                  <p>Generate viral SEO tags</p>
-                </div>
-              </Link>
-              <Link href="/tools/bulk-image-converter" className={styles.toolItem}>
-                <div className={styles.toolIconWrap}>🔄</div>
-                <div className={styles.toolInfo}>
-                  <h4>Bulk Image Converter</h4>
-                  <p>Convert multiple images fast</p>
-                </div>
-              </Link>
-              <Link href="/tools/bulk-image-resizer" className={styles.toolItem}>
-                <div className={styles.toolIconWrap}>📐</div>
-                <div className={styles.toolInfo}>
-                  <h4>Bulk Image Resizer</h4>
-                  <p>Resize images in batches</p>
-                </div>
-              </Link>
-              <Link href="/tools/image-compressor" className={styles.toolItem}>
-                <div className={styles.toolIconWrap}>🗜️</div>
-                <div className={styles.toolInfo}>
-                  <h4>Image Compressor</h4>
-                  <p>Compress images for web</p>
-                </div>
-              </Link>
-            </div>
-            <Link href="/tools" className={styles.exploreToolsBtn}>
-              Explore More Tools &rarr;
-            </Link>
+          {/* Popular Tools Widget */}
+          <div className="sidebar-widget">
+            <h3 className="sidebar-widget__title">Popular Tools</h3>
+            <ul className="sidebar-links-list">
+              <li><Link href="/tools/ai-summarizer">AI Text Summarizer</Link></li>
+              <li><Link href="/tools/ai-paraphraser">Paraphrasing Tool</Link></li>
+              <li><Link href="/tools/ai-humanizer">AI Text Humanizer</Link></li>
+              <li><Link href="/tools/ai-grammar-checker">Free Grammar Checker</Link></li>
+              <li><Link href="/tools/image-compressor">Image Compressor</Link></li>
+              <li><Link href="/tools/background-remover">Background Remover</Link></li>
+              <li><Link href="/tools/merge-pdf">Merge PDF Documents</Link></li>
+              <li><Link href="/tools/json-formatter">JSON Formatter</Link></li>
+              <li><Link href="/tools/word-counter">Word Counter</Link></li>
+              <li><Link href="/tools/age-calculator">Age Calculator</Link></li>
+            </ul>
           </div>
 
-          <AdsterraAd type="sidebar" />
+          {/* Related Tools Widget */}
+          <div className="sidebar-widget">
+            <h3 className="sidebar-widget__title">Related Tools</h3>
+            <ul className="sidebar-links-list">
+              <li><Link href="/tools/base64-encoder-decoder">Base64 Encoder / Decoder</Link></li>
+              <li><Link href="/tools/url-encoder-decoder">URL Encoder / Decoder</Link></li>
+              <li><Link href="/tools/uuid-generator">UUID Generator</Link></li>
+              <li><Link href="/tools/hash-generator">Hash Generator</Link></li>
+              <li><Link href="/tools/keyword-density">Keyword Density Checker</Link></li>
+              <li><Link href="/tools/case-converter">Case Converter</Link></li>
+            </ul>
+          </div>
         </aside>
+      </div>
+
+      {/* ═══════════════════════════════════════════════
+          WHY CHOOSE US
+          ═══════════════════════════════════════════════ */}
+      <section className="why-sec">
+        <div className="wrap">
+          <h2 className="why-sec__title">Why Choose Shah Insights?</h2>
+          <div className="why-grid">
+            <div className="why-card">
+              <div className="why-card__icon" style={{ background: "#eef2ff", color: "#4f46e5" }}>🔒</div>
+              <h3>100% Private</h3>
+              <p>All processing happens in your browser. Files never leave your device.</p>
+            </div>
+            <div className="why-card">
+              <div className="why-card__icon" style={{ background: "#fef3c7", color: "#92400e" }}>⚡</div>
+              <h3>Instant &amp; Fast</h3>
+              <p>No server uploads. Results generated instantly on your machine.</p>
+            </div>
+            <div className="why-card">
+              <div className="why-card__icon" style={{ background: "#d1fae5", color: "#065f46" }}>💰</div>
+              <h3>100% Free</h3>
+              <p>No subscriptions, no limits, no hidden fees. Free forever.</p>
+            </div>
+            <div className="why-card">
+              <div className="why-card__icon" style={{ background: "#fce7f3", color: "#9d174d" }}>📱</div>
+              <h3>Works Everywhere</h3>
+              <p>Desktop, tablet, or phone. Any browser, any operating system.</p>
+            </div>
+          </div>
+        </div>
       </section>
-    </div>
+
+      {/* ═══════════════════════════════════════════════
+          CTA
+          ═══════════════════════════════════════════════ */}
+      <section className="cta-sec">
+        <div className="wrap">
+          <div className="cta-box">
+            <h2>Start Using Free Tools Now</h2>
+            <p>No signup, no installation. Just pick a tool and go.</p>
+            <a href="#ai-tools" className="cta-btn">
+              Browse All Tools <ArrowRight size={16} />
+            </a>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }

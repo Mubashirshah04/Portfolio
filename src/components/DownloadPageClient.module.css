@@ -1,0 +1,265 @@
+.container {
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 3rem 1.5rem;
+  text-align: center;
+  min-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2rem;
+}
+
+.card {
+  padding: 2.5rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-lg);
+  position: relative;
+  overflow: hidden;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.35rem 0.75rem;
+  border-radius: 50px;
+  background: rgba(16, 185, 129, 0.1);
+  color: #10b981;
+  text-transform: uppercase;
+  margin-bottom: 1.25rem;
+  border: 1px solid rgba(16, 185, 129, 0.15);
+}
+
+.title {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin-bottom: 0.25rem;
+  letter-spacing: -0.02em;
+}
+
+.platformText {
+  font-size: 0.95rem;
+  color: var(--text-light);
+  margin-bottom: 2rem;
+  font-weight: 500;
+}
+
+/* Animated Security Verification Shield */
+.shieldWrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+
+.shield {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(59, 130, 246, 0.05);
+  border: 2px solid var(--border-color);
+  color: var(--primary-color);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+}
+
+.shieldScanning {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+  box-shadow: 0 0 15px rgba(59, 130, 246, 0.2);
+  animation: scanPulse 1.5s infinite ease-in-out;
+}
+
+.shieldSuccess {
+  border-color: #10b981;
+  color: #10b981;
+  background: rgba(16, 185, 129, 0.05);
+  box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+  transform: scale(1.05);
+}
+
+.shieldIcon {
+  animation: floatIcon 3s infinite ease-in-out;
+}
+
+.shieldSuccess .shieldIcon {
+  animation: bounceCheck 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+.shieldText {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+}
+
+@keyframes scanPulse {
+  0% { transform: scale(1); box-shadow: 0 0 10px rgba(59, 130, 246, 0.1); }
+  50% { transform: scale(1.03); box-shadow: 0 0 25px rgba(59, 130, 246, 0.25); }
+  100% { transform: scale(1); box-shadow: 0 0 10px rgba(59, 130, 246, 0.1); }
+}
+
+@keyframes floatIcon {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+  100% { transform: translateY(0); }
+}
+
+@keyframes bounceCheck {
+  0% { transform: scale(0.6); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* Progress Loader Area */
+.loaderArea {
+  margin-bottom: 2.5rem;
+  text-align: left;
+}
+
+.progressBarWrapper {
+  width: 100%;
+  height: 8px;
+  background: var(--border-color);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 0.75rem;
+}
+
+.progressBar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+  border-radius: 4px;
+  transition: width 0.08s linear;
+}
+
+.progressStats {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.status {
+  color: var(--text-muted);
+  animation: pulse 1.5s infinite ease-in-out;
+}
+
+.percent {
+  color: var(--text-main);
+  font-weight: 700;
+}
+
+/* Fallback direct link */
+.fallbackArea {
+  border-top: 1px solid var(--border-color);
+  padding-top: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.fallbackArea p {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-bottom: 0.75rem;
+}
+
+.directLink {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--primary-color);
+  transition: all 0.2s;
+  display: inline-block;
+}
+
+.directLink:hover {
+  color: var(--primary-hover);
+  text-decoration: underline;
+}
+
+/* Navigation button */
+.goBackArea {
+  margin-top: 0.5rem;
+}
+
+.goBackBtn {
+  font-size: 0.85rem;
+  color: var(--text-light);
+  font-weight: 600;
+  transition: color 0.2s;
+}
+
+.goBackBtn:hover {
+  color: var(--text-main);
+}
+
+/* Ad Blocks */
+.adsGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+}
+
+.adCard {
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.adCardSquare {
+  padding: 1.5rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.adLabel {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  color: var(--text-light);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.75rem;
+}
+
+.adContent {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 90px;
+  background: rgba(148, 163, 184, 0.03);
+  border-radius: 4px;
+}
+
+.bottomAds {
+  display: flex;
+  justify-content: center;
+}
+
+@keyframes pulse {
+  0% { opacity: 0.6; }
+  50% { opacity: 1; }
+  100% { opacity: 0.6; }
+}

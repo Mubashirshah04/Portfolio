@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import { Inter, Plus_Jakarta_Sans, Lora } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { ThemeProvider } from "../components/ThemeProvider";
-import { Navbar } from "../components/Navbar";
+import Navbar from "@/components/Navbar";
 import { Footer } from "../components/Footer";
 import { AdminBar } from "../components/AdminBar";
 import { AnalyticsTracker } from "../components/AnalyticsTracker";
-import DirectLinkHandler from "../components/DirectLinkHandler";
 import "./globals.css";
 
 const inter = Inter({
@@ -20,16 +19,12 @@ const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
 });
 
-const lora = Lora({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-lora",
-});
-
 export const metadata: Metadata = {
-  title: "Shah Insights - Online Earning, AI Tools & Mobile Apps",
-  description: "Welcome to Shah Insights, your trusted guide for Online Earning, AI Tools, and Mobile Apps. We provide simple, actionable, and research-based content to help you master digital skills and discover real earning opportunities in 2026.",
-  keywords: "online earning, ai tools, mobile apps, online jobs, youtube tips, earning apps, shah insights, digital growth, make money online, work from home",
+  title: "Shah Insights — Free AI, PDF, Image & Developer Tools Online",
+  description:
+    "Access 40+ free browser-based tools for AI writing, PDF editing, image optimization, and developer utilities. No signup, no installation, 100% private. Works on any device.",
+  keywords:
+    "free online tools, ai tools, pdf tools, image tools, developer tools, browser tools, shah insights, free ai writer, pdf merger, image compressor",
 };
 
 export default function RootLayout({
@@ -38,31 +33,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${jakarta.variable} ${lora.variable}`} suppressHydrationWarning>
-      <head>
-        <link rel="preconnect" href="https://pagead2.googlesyndication.com" />
-        <link rel="dns-prefetch" href="https://pagead2.googlesyndication.com" />
-        <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9082080620747102"
-          crossOrigin="anonymous"
-        ></script>
-        <script
-          src="https://quge5.com/88/tag.min.js"
-          data-zone="252271"
-          async
-          data-cfasync="false"
-        ></script>
-      </head>
+    <html
+      lang="en"
+      className={`${inter.variable} ${jakarta.variable}`}
+      suppressHydrationWarning
+    >
       <body suppressHydrationWarning>
         <ThemeProvider>
-          <DirectLinkHandler />
           <AdminBar />
           <AnalyticsTracker />
           <Navbar />
-          <main className="main-content">
-            {children}
-          </main>
+          <main className="main-content">{children}</main>
           <Footer />
         </ThemeProvider>
       </body>
