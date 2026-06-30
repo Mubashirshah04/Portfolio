@@ -78,12 +78,20 @@ export default function CollectionsPage() {
             return (
               <div key={c.slug} style={{ background: "var(--bg-card)", border: "1px solid var(--border-subtle)", borderRadius: "var(--radius-lg)", padding: "2.5rem", boxShadow: "var(--shadow-card-glow)" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "1rem", marginBottom: "1.5rem" }}>
-                  <div style={{ width: "52px", height: "52px", borderRadius: "12px", background: `${c.color}10`, color: c.color, border: `1px solid ${c.color}20`, display: "flex", alignItems: "center", justifyCenter: "center", displayFlex: "flex", justifyContent: "center" }}>
+                  <div
+                    style={{
+                      width: "52px",
+                      height: "52px",
+                      borderRadius: "12px",
+                      background: `${c.color}10`,
+                      color: c.color,
+                      border: `1px solid ${c.color}20`,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
                     <Icon size={26} />
-                  </div>
-                  <div>
-                    <h2 style={{ fontSize: "1.35rem", fontWeight: 800, color: "var(--text-primary)" }}>{c.name}</h2>
-                    <span style={{ fontSize: "0.8rem", color: varColor(c.color), fontWeight: 700 }}>{c.tools.length} Curated Tools</span>
                   </div>
                 </div>
 
