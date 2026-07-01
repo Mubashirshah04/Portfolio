@@ -317,6 +317,25 @@ export const tools: Tool[] = [
 
   // ─── Developer Tools ──────────────────────────────────────────
   {
+    slug: "instant-share",
+    title: "Instant Network Share",
+    shortDesc: "Share text and files instantly over Wi-Fi",
+    description: "Instantly share texts, links, and documents with other devices connected to the same network (Wi-Fi) without registration.",
+    category: "developer-tools",
+    icon: "📡",
+    featured: true,
+    popular: true,
+    tags: ["share", "transfer", "local-network", "airforshare", "wifi"],
+    metaTitle: "Instant Network Share — Share Text & Files over Wi-Fi | Shah Insights",
+    metaDescription: "Share text, links, and documents instantly with other devices on your local network (Wi-Fi) without signup. Serverless client-side file share.",
+    howToUse: ["Connect your devices to the same Wi-Fi network", "Paste text or select files to upload", "Open this page on the other device to access shared items instantly"],
+    benefits: ["No registration or login needed", "Works instantly across all platforms", "Shared items auto-expire in 30 minutes"],
+    faqs: [
+      { q: "How do devices match with each other?", a: "Devices connected to the same Wi-Fi router share the same public IP address. We use this to group your shared items securely." },
+      { q: "Do my files stay online forever?", a: "No, all items shared on the local network automatically expire and are cleared from the database after 30 minutes." }
+    ],
+  },
+  {
     slug: "json-formatter",
     title: "JSON Formatter",
     shortDesc: "Format, validate, and minify JSON",

@@ -1,6 +1,7 @@
 "use client";
 import React from "react";
 import dynamic from "next/dynamic";
+import { createClient } from "@/utils/supabase/client";
 
 // Loading Skeletons
 const Loading = () => (
@@ -39,6 +40,7 @@ const components: Record<string, React.ComponentType<any>> = {
   "pdf-to-image": dynamic(() => import("@/components/tools/pdf/PdfToImage"), { loading: Loading, ssr: false }),
 
   // Developer Tools
+  "instant-share": dynamic(() => import("@/components/tools/developer/InstantShare"), { loading: Loading, ssr: false }),
   "json-formatter": dynamic(() => import("@/components/tools/developer/JsonFormatter"), { loading: Loading, ssr: false }),
   "base64-encoder-decoder": dynamic(() => import("@/components/tools/developer/Base64EncoderDecoder"), { loading: Loading, ssr: false }),
   "url-encoder-decoder": dynamic(() => import("@/components/tools/developer/UrlEncoderDecoder"), { loading: Loading, ssr: false }),
@@ -71,8 +73,54 @@ const components: Record<string, React.ComponentType<any>> = {
 
 export default function ToolWrapper({ slug }: { slug: string }) {
   const Comp = components[slug];
+  const supabase = createClient();
+
+  const handleContainerClick = async (e: React.MouseEvent) => {
+    try {
+      const target = e.target as HTMLElement;
+      const clickable = target.closest("button, a");
+      if (!clickable) return;
+
+      const text = clickable.textContent?.toLowerCase() || "";
+      const isDownload = clickable.hasAttribute("download") || text.includes("download") || text.includes("save") || text.includes("export");
+      const isTask = text.includes("compress") || text.includes("convert") || text.includes("format") || text.includes("generate") || text.includes("merge") || text.includes("split") || text.includes("run") || text.includes("calculate");
+
+      if (isDownload || isTask) {
+        const ua = window.navigator.userAgent;
+        let os = "Unknown";
+        if (ua.indexOf("Win") !== -1) os = "Windows";
+        if (ua.indexOf("Mac") !== -1) os = "MacOS";
+        if (ua.indexOf("Android") !== -1) os = "Android";
+        if (ua.indexOf("iPhone") !== -1) os = "iOS";
+
+        let browser = "Unknown";
+        if (ua.indexOf("Chrome") !== -1) browser = "Chrome";
+        else if (ua.indexOf("Firefox") !== -1) browser = "Firefox";
+        else if (ua.indexOf("Safari") !== -1) browser = "Safari";
+
+        const deviceType = /Mobile|Android|iPhone/i.test(ua) ? "Mobile" : "Desktop";
+
+        await supabase.from("analytics").insert({
+          event_type: isDownload ? "download" : "task_completion",
+          path: `/tools/${slug}`,
+          browser: browser,
+          os: os,
+          device_type: deviceType,
+          source: "Direct",
+        });
+      }
+    } catch (err) {
+      console.error("Failed to track event:", err);
+    }
+  };
+
   if (!Comp) {
     return <div style={{ padding: "2rem", color: "var(--brand-danger)", fontWeight: 600 }}>This tool component could not be found or loaded.</div>;
   }
-  return <Comp />;
+
+  return (
+    <div onClick={handleContainerClick}>
+      <Comp />
+    </div>
+  );
 }

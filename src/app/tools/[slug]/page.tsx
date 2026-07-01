@@ -5,6 +5,7 @@ import { Metadata } from "next";
 import { getToolBySlug, tools } from "@/lib/tools";
 import { getCategoryBySlug, categories } from "@/lib/categories";
 import ToolWrapper from "./ToolWrapper";
+import FaqSection from "@/components/FaqSection";
 
 interface ToolPageProps {
   params: Promise<{ slug: string }>;
@@ -346,22 +347,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
         )}
 
         {/* 6-10 Unique FAQs Section */}
-        <section className="section faq-section" style={{ borderTop: "1px solid var(--gray-200)", marginTop: "2rem", paddingTop: "2.5rem" }}>
-          <h2 className="faq-title" style={{ fontSize: "1.35rem", fontWeight: 700, color: "var(--gray-900)", marginBottom: "1.5rem", textAlign: "center" }}>
-            Frequently Asked Questions
-          </h2>
-          <div>
-            {faqsList.map((f, idx) => (
-              <div key={idx} className="faq-item" style={{ background: "var(--white)" }}>
-                <div className="faq-question" style={{ color: "var(--gray-800)" }}>
-                  <span>{f.q}</span>
-                  <span>▼</span>
-                </div>
-                <div className="faq-answer" style={{ color: "var(--gray-600)" }}>{f.a}</div>
-              </div>
-            ))}
-          </div>
-        </section>
+        <FaqSection faqs={faqsList} />
 
         {/* 8-12 Internal Linking Directory */}
         <section className="section related-tools" style={{ borderTop: "1px solid var(--gray-200)", marginTop: "2rem", paddingTop: "2.5rem" }}>

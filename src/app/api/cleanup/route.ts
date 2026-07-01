@@ -4,39 +4,66 @@ import { NextResponse } from "next/server";
 export async function GET() {
   const supabase = await createClient();
 
+  // 1. Clean up categories (Storefront logic)
   const { data: categories } = await supabase
     .from('categories')
     .select('*');
 
-  if (!categories) return NextResponse.json({ error: "No categories" });
+  let deletedCategoriesCount = 0;
 
-  const keepNames = ['online earning', 'ai tools', 'mobile apps'];
-  const keepSlugs = ['online-earning', 'ai-tools', 'mobile-apps'];
+  if (categories) {
+    const keepNames = ['online earning', 'ai tools', 'mobile apps'];
+    const keepSlugs = ['online-earning', 'ai-tools', 'mobile-apps'];
 
-  const idsToKeepArr = categories
-    .filter(c => {
-      const name = c.name.toLowerCase();
-      const slug = c.slug.toLowerCase();
-      return keepNames.includes(name) || keepSlugs.includes(slug);
-    })
-    .map(c => c.id);
+    const idsToKeepArr = categories
+      .filter(c => {
+        const name = c.name.toLowerCase();
+        const slug = c.slug.toLowerCase();
+        return keepNames.includes(name) || keepSlugs.includes(slug);
+      })
+      .map(c => c.id);
 
-  const finalKeepIds = categories
-    .filter(c => idsToKeepArr.includes(c.id) || (c.parent_id && idsToKeepArr.includes(c.parent_id)))
-    .map(c => c.id);
+    const finalKeepIds = categories
+      .filter(c => idsToKeepArr.includes(c.id) || (c.parent_id && idsToKeepArr.includes(c.parent_id)))
+      .map(c => c.id);
 
-  const deleteIds = categories
-    .filter(c => !finalKeepIds.includes(c.id))
-    .map(c => c.id);
+    const deleteIds = categories
+      .filter(c => !finalKeepIds.includes(c.id))
+      .map(c => c.id);
 
-  if (deleteIds.length > 0) {
-    const { error } = await supabase
-      .from('categories')
-      .delete()
-      .in('id', deleteIds);
-      
-    if (error) return NextResponse.json({ error: error.message });
+    if (deleteIds.length > 0) {
+      const { error } = await supabase
+        .from('categories')
+        .delete()
+        .in('id', deleteIds);
+        
+      if (!error) {
+        deletedCategoriesCount = deleteIds.length;
+      }
+    }
   }
 
-  return NextResponse.json({ success: true, deleted: deleteIds.length });
+  // 2. Clean up expired Instant Network Shares (Older than 30 minutes)
+  let deletedSharesCount = 0;
+  try {
+    const thirtyMinutesAgo = new Date(Date.now() - 30 * 60 * 1000).toISOString();
+    const { data: deletedShares, error: deleteSharesError } = await supabase
+      .from("notifications")
+      .delete()
+      .eq("type", "share")
+      .lt("created_at", thirtyMinutesAgo)
+      .select("id"); // returns deleted rows count
+
+    if (!deleteSharesError && deletedShares) {
+      deletedSharesCount = deletedShares.length;
+    }
+  } catch (err) {
+    console.error("Failed to clean up expired shares:", err);
+  }
+
+  return NextResponse.json({ 
+    success: true, 
+    deletedCategories: deletedCategoriesCount,
+    deletedShares: deletedSharesCount 
+  });
 }
