@@ -1474,7 +1474,8 @@ button { font-family: inherit; }
 
 @media (max-width: 480px) {
   .td-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px 12px;
   }
 }
 
