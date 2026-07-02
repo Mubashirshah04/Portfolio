@@ -65,7 +65,7 @@ export default function Home() {
           ═══════════════════════════════════════════════ */}
       <section className="hero">
         <div className="wrap">
-          <span className="hero__pill">⚡ 75+ Free Tools — No Signup Required</span>
+          <span className="hero__pill">⚡ Free Online Tools — No Signup Required</span>
           <h1 className="hero__h1">
             Free Online <span>AI, PDF, Image</span><br />
             &amp; Developer Tools

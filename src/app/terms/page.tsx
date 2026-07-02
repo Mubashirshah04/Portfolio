@@ -18,7 +18,7 @@ export default function TermsPage() {
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>📌 Use of Website &amp; Tools</h2>
           <p className={styles.text}>
-            Shah Insights provides 75+ free online tools including AI writing assistants, PDF editors, image converters, developer utilities, SEO generators, and calculators — all designed to run directly in your web browser.
+            Shah Insights provides free online tools including AI writing assistants, PDF editors, image converters, developer utilities, SEO generators, and calculators — all designed to run directly in your web browser.
           </p>
           <p className={styles.text}>
             By using this website and its tools, you agree not to:

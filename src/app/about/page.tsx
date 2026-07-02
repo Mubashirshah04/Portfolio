@@ -14,7 +14,7 @@ export default function AboutPage() {
           Built by <strong>Mubashir Shah</strong>, founder of <strong>Shah Insights</strong>.
         </p>
         <p className={styles.subtitle} style={{ fontSize: '1.1rem', maxWidth: '800px', margin: '1.5rem auto 1rem auto', lineHeight: '1.6' }}>
-          Shah Insights provides 75+ free, browser-based online tools for AI writing, PDF editing, image conversion, developer utilities, SEO optimization, and everyday calculations — all without signup, downloads, or hidden fees.
+          Shah Insights provides free, browser-based online tools for AI writing, PDF editing, image conversion, developer utilities, SEO optimization, and everyday calculations — all without signup, downloads, or hidden fees.
         </p>
         <p className={styles.subtitle} style={{ fontSize: '1.1rem', maxWidth: '800px', margin: '1rem auto', lineHeight: '1.6' }}>
           Every tool is designed to be fast, private, and mobile-responsive. Most tools process your data entirely in your browser — your files never leave your device.
@@ -44,7 +44,7 @@ export default function AboutPage() {
           <div className={styles.trustBox}>
             <h3 className={styles.valueTitle}>✅ Why Trust Shah Insights?</h3>
             <ul className={styles.trustList} style={{ listStyle: 'none', padding: 0 }}>
-              <li style={{ marginBottom: '8px' }}>✔️ 75+ tools — all free, no signup required</li>
+              <li style={{ marginBottom: '8px' }}>✔️ Large suite of online tools — all free, no signup required</li>
               <li style={{ marginBottom: '8px' }}>✔️ Client-side processing — your files stay on your device</li>
               <li style={{ marginBottom: '8px' }}>✔️ Mobile-responsive — works on any device or browser</li>
               <li style={{ marginBottom: '8px' }}>✔️ No hidden costs, watermarks, or usage limits</li>

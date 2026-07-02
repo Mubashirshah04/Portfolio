@@ -20,11 +20,11 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Shah Insights — Free AI, PDF, Image & Developer Tools Online",
+  title: "Shah Insights — Free Online AI, PDF, Image & Developer Tools",
   description:
-    "Access 40+ free browser-based tools for AI writing, PDF editing, image optimization, and developer utilities. No signup, no installation, 100% private. Works on any device.",
+    "Access a comprehensive suite of free browser-based online tools for AI writing, PDF editing, image optimization, developer utilities, and calculations. 100% private, secure, and free.",
   keywords:
-    "free online tools, ai tools, pdf tools, image tools, developer tools, browser tools, shah insights, free ai writer, pdf merger, image compressor",
+    "free online tools, ai tools, pdf tools, image tools, developer tools, browser tools, shah insights, free ai writer, pdf merger, image compressor, online utility tools",
 };
 
 export default function RootLayout({
