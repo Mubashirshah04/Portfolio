@@ -21,6 +21,7 @@ const components: Record<string, React.ComponentType<any>> = {
   "ai-email-writer": dynamic(() => import("@/components/tools/ai/AiEmailWriter"), { loading: Loading, ssr: false }),
   "ai-translator": dynamic(() => import("@/components/tools/ai/AiTranslator"), { loading: Loading, ssr: false }),
   "ai-humanizer": dynamic(() => import("@/components/tools/ai/AiHumanizer"), { loading: Loading, ssr: false }),
+  "ai-story": dynamic(() => import("@/components/tools/ai/AiStory"), { loading: Loading, ssr: false }),
 
   // Image Tools
   "image-compressor": dynamic(() => import("@/components/tools/image/ImageCompressor"), { loading: Loading, ssr: false }),
@@ -31,6 +32,13 @@ const components: Record<string, React.ComponentType<any>> = {
   "webp-converter": dynamic(() => import("@/components/tools/image/WebpConverter"), { loading: Loading, ssr: false }),
   "image-cropper": dynamic(() => import("@/components/tools/image/ImageCropper"), { loading: Loading, ssr: false }),
   "image-rotator": dynamic(() => import("@/components/tools/image/ImageRotator"), { loading: Loading, ssr: false }),
+  "svg-to-png": dynamic(() => import("@/components/tools/image/SvgToPng"), { loading: Loading, ssr: false }),
+  "png-to-ico": dynamic(() => import("@/components/tools/image/PngToIco"), { loading: Loading, ssr: false }),
+  "rgb-to-hex": dynamic(() => import("@/components/tools/image/RgbHexConverter"), { loading: Loading, ssr: false }),
+  "favicon-generator": dynamic(() => import("@/components/tools/image/FaviconGenerator"), { loading: Loading, ssr: false }),
+  "image-metadata-viewer": dynamic(() => import("@/components/tools/image/ImageMetadataViewer"), { loading: Loading, ssr: false }),
+  "exif-remover": dynamic(() => import("@/components/tools/image/ExifRemover"), { loading: Loading, ssr: false }),
+  "ocr-scanner": dynamic(() => import("@/components/tools/image/OcrScanner"), { loading: Loading, ssr: false }),
 
   // PDF Tools
   "merge-pdf": dynamic(() => import("@/components/tools/pdf/MergePdf"), { loading: Loading, ssr: false }),
@@ -38,6 +46,9 @@ const components: Record<string, React.ComponentType<any>> = {
   "compress-pdf": dynamic(() => import("@/components/tools/pdf/CompressPdf"), { loading: Loading, ssr: false }),
   "rotate-pdf": dynamic(() => import("@/components/tools/pdf/RotatePdf"), { loading: Loading, ssr: false }),
   "pdf-to-image": dynamic(() => import("@/components/tools/pdf/PdfToImage"), { loading: Loading, ssr: false }),
+  "extract-pdf-pages": dynamic(() => import("@/components/tools/pdf/ExtractPdfPages"), { loading: Loading, ssr: false }),
+  "delete-pdf-pages": dynamic(() => import("@/components/tools/pdf/DeletePdfPages"), { loading: Loading, ssr: false }),
+  "pdf-to-zip": dynamic(() => import("@/components/tools/pdf/PdfToZip"), { loading: Loading, ssr: false }),
 
   // Developer Tools
   "instant-share": dynamic(() => import("@/components/tools/developer/InstantShare"), { loading: Loading, ssr: false }),
@@ -49,6 +60,11 @@ const components: Record<string, React.ComponentType<any>> = {
   "jwt-decoder": dynamic(() => import("@/components/tools/developer/JwtDecoder"), { loading: Loading, ssr: false }),
   "regex-tester": dynamic(() => import("@/components/tools/developer/RegexTester"), { loading: Loading, ssr: false }),
   "markdown-preview": dynamic(() => import("@/components/tools/developer/MarkdownPreview"), { loading: Loading, ssr: false }),
+  "code-formatters": dynamic(() => import("@/components/tools/developer/CodeFormatters"), { loading: Loading, ssr: false }),
+  "code-minifiers": dynamic(() => import("@/components/tools/developer/CodeMinifiers"), { loading: Loading, ssr: false }),
+  "cron-generator": dynamic(() => import("@/components/tools/developer/CronGenerator"), { loading: Loading, ssr: false }),
+  "unix-timestamp": dynamic(() => import("@/components/tools/developer/UnixTimestamp"), { loading: Loading, ssr: false }),
+  "color-picker": dynamic(() => import("@/components/tools/developer/ColorPicker"), { loading: Loading, ssr: false }),
 
   // Text Tools
   "word-counter": dynamic(() => import("@/components/tools/text/WordCounter"), { loading: Loading, ssr: false }),
@@ -56,6 +72,17 @@ const components: Record<string, React.ComponentType<any>> = {
   "lorem-ipsum": dynamic(() => import("@/components/tools/text/LoremIpsum"), { loading: Loading, ssr: false }),
   "slug-generator": dynamic(() => import("@/components/tools/text/SlugGenerator"), { loading: Loading, ssr: false }),
   "remove-duplicate-lines": dynamic(() => import("@/components/tools/text/RemoveDuplicates"), { loading: Loading, ssr: false }),
+  "reverse-text": dynamic(() => import("@/components/tools/text/ReverseText"), { loading: Loading, ssr: false }),
+  "invisible-character": dynamic(() => import("@/components/tools/text/InvisibleCharacter"), { loading: Loading, ssr: false }),
+  "bold-text-generator": dynamic(() => import("@/components/tools/text/BoldTextGenerator"), { loading: Loading, ssr: false }),
+  "small-caps-generator": dynamic(() => import("@/components/tools/text/SmallCapsGenerator"), { loading: Loading, ssr: false }),
+  "upside-down-text": dynamic(() => import("@/components/tools/text/UpsideDownText"), { loading: Loading, ssr: false }),
+  "online-notepad": dynamic(() => import("@/components/tools/text/OnlineNotepad"), { loading: Loading, ssr: false }),
+  "word-combiner": dynamic(() => import("@/components/tools/text/WordCombiner"), { loading: Loading, ssr: false }),
+  "morse-code": dynamic(() => import("@/components/tools/text/MorseCode"), { loading: Loading, ssr: false }),
+  "text-to-binary": dynamic(() => import("@/components/tools/text/TextToBinary"), { loading: Loading, ssr: false }),
+  "speech-to-text": dynamic(() => import("@/components/tools/text/SpeechToText"), { loading: Loading, ssr: false }),
+  "text-to-speech": dynamic(() => import("@/components/tools/text/TextToSpeech"), { loading: Loading, ssr: false }),
 
   // Calculators
   "age-calculator": dynamic(() => import("@/components/tools/calculators/AgeCalculator"), { loading: Loading, ssr: false }),
@@ -63,12 +90,21 @@ const components: Record<string, React.ComponentType<any>> = {
   "percentage-calculator": dynamic(() => import("@/components/tools/calculators/PercentageCalculator"), { loading: Loading, ssr: false }),
   "loan-calculator": dynamic(() => import("@/components/tools/calculators/LoanCalculator"), { loading: Loading, ssr: false }),
   "gst-calculator": dynamic(() => import("@/components/tools/calculators/GstCalculator"), { loading: Loading, ssr: false }),
+  "vat-calculator": dynamic(() => import("@/components/tools/calculators/VatCalculator"), { loading: Loading, ssr: false }),
+  "emi-calculator": dynamic(() => import("@/components/tools/calculators/EmiCalculator"), { loading: Loading, ssr: false }),
+  "discount-calculator": dynamic(() => import("@/components/tools/calculators/DiscountCalculator"), { loading: Loading, ssr: false }),
+  "hours-calculator": dynamic(() => import("@/components/tools/calculators/HoursCalculator"), { loading: Loading, ssr: false }),
+  "date-difference": dynamic(() => import("@/components/tools/calculators/DateDifference"), { loading: Loading, ssr: false }),
+  "unit-converter": dynamic(() => import("@/components/tools/calculators/UnitConverter"), { loading: Loading, ssr: false }),
 
   // SEO Tools
   "meta-tag-generator": dynamic(() => import("@/components/tools/seo/MetaTagGenerator"), { loading: Loading, ssr: false }),
   "open-graph-generator": dynamic(() => import("@/components/tools/seo/OpenGraphGenerator"), { loading: Loading, ssr: false }),
   "robots-txt-generator": dynamic(() => import("@/components/tools/seo/RobotsGenerator"), { loading: Loading, ssr: false }),
   "keyword-density": dynamic(() => import("@/components/tools/seo/KeywordDensity"), { loading: Loading, ssr: false }),
+  "twitter-card-generator": dynamic(() => import("@/components/tools/seo/TwitterCardGenerator"), { loading: Loading, ssr: false }),
+  "sitemap-generator": dynamic(() => import("@/components/tools/seo/SitemapGenerator"), { loading: Loading, ssr: false }),
+  "keyword-counter": dynamic(() => import("@/components/tools/seo/KeywordCounter"), { loading: Loading, ssr: false }),
 };
 
 export default function ToolWrapper({ slug }: { slug: string }) {

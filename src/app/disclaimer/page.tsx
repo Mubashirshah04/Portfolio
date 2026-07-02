@@ -5,82 +5,66 @@ export default function DisclaimerPage() {
     <div className={styles.container}>
       <header className={styles.header}>
         <h1 className={styles.title}>Disclaimer</h1>
-        <p className={styles.lastUpdated}>Last Updated: April 2026</p>
+        <p className={styles.lastUpdated}>Last Updated: July 2026</p>
       </header>
 
       <div className={styles.content}>
         <section className={styles.section}>
           <p className={styles.text}>
-            The information provided by <strong>Shah Insights</strong> (https://shahinsights.com) is for general informational purposes only.
+            The tools and information provided by <strong>Shah Insights</strong> (https://shahinsights.com) are for general use and informational purposes only.
           </p>
           <p className={styles.text}>
-            All information on this website is provided in good faith. However, we do not make any guarantees about the accuracy, reliability, or completeness of any information.
-          </p>
-        </section>
-
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>💰 Professional & Financial Disclaimer</h2>
-          <p className={styles.text}>
-            The website does not provide financial or investment advice.
-          </p>
-          <p className={styles.text}>
-            Any information related to online earning, crypto, or finance is for educational purposes only and should not be considered professional advice.
-          </p>
-          <p className={styles.text}>
-            Before making any financial decisions, you should consult with a qualified professional.
+            All tools are provided in good faith. However, we do not make any guarantees about the accuracy, reliability, or completeness of any tool output or result.
           </p>
         </section>
 
         <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>📈 Earning Disclaimer</h2>
+          <h2 className={styles.sectionTitle}>🛠️ Tool Output Disclaimer</h2>
           <p className={styles.text}>
-            Any earning examples mentioned on this website are not guarantees.
+            Our online tools — including PDF editors, image converters, text utilities, calculators, and AI writing assistants — are designed to assist with everyday tasks. However:
+          </p>
+          <ul className={styles.list}>
+            <li>AI-generated text may contain inaccuracies, biases, or factual errors</li>
+            <li>PDF and image processing depends on input file quality and format</li>
+            <li>Calculator and converter results are for reference purposes and should be verified independently</li>
+            <li>OCR text extraction accuracy depends on image clarity and resolution</li>
+          </ul>
+          <p className={styles.text}>
+            Users should always verify critical outputs before relying on them for professional, legal, or financial decisions.
+          </p>
+        </section>
+
+        <section className={styles.section}>
+          <h2 className={styles.sectionTitle}>🔒 Data &amp; File Processing</h2>
+          <p className={styles.text}>
+            Most of our tools process data entirely in your browser (client-side). Your files, images, and text are never uploaded to our servers for these tools.
           </p>
           <p className={styles.text}>
-            Your results may vary depending on your effort, experience, and other factors.
+            AI-powered tools send text to our secure API endpoint for processing. This data is processed in real-time and is not stored, cached, or logged on our servers.
           </p>
           <p className={styles.text}>
-            We do not promote “get rich quick” schemes or unrealistic earning claims.
+            We are not responsible for data loss caused by browser crashes, tab closures, or device issues during tool usage.
           </p>
         </section>
 
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>🔗 External Links Disclaimer</h2>
           <p className={styles.text}>
-            This website may contain links to third-party websites.
-          </p>
-          <p className={styles.text}>
-            We do not control or take responsibility for the content or accuracy of these external sites.
+            This website may contain links to third-party websites or services. We do not control or take responsibility for the content or accuracy of these external sites.
           </p>
         </section>
 
         <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>🤖 AI & Technology Content</h2>
+          <h2 className={styles.sectionTitle}>📢 Advertisements &amp; Affiliate Disclosure</h2>
           <p className={styles.text}>
-            We aim to provide accurate and updated information about AI tools and mobile apps.
-          </p>
-          <p className={styles.text}>
-            However, technology changes rapidly, and features, pricing, or availability may change over time.
-          </p>
-        </section>
-
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>📢 Advertisements & Affiliate Disclosure</h2>
-          <p className={styles.text}>
-            We may display advertisements through services like Google AdSense.
-          </p>
-          <p className={styles.text}>
-            Some links on this website may be affiliate links. This means we may earn a small commission at no extra cost to you.
+            We may display advertisements through services like Google AdSense. Some links on this website may be affiliate links, meaning we may earn a small commission at no extra cost to you.
           </p>
         </section>
 
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>⚠️ Use at Your Own Risk</h2>
           <p className={styles.text}>
-            By using this website, you agree that you are responsible for your own decisions.
-          </p>
-          <p className={styles.text}>
-            We are not liable for any losses or damages that may occur from using the information on this website.
+            By using this website and its tools, you agree that you are responsible for your own decisions and outputs. We are not liable for any losses, damages, or issues that may arise from using the tools or information on this website.
           </p>
         </section>
 

@@ -8,16 +8,16 @@ export default function AboutPage() {
       <section className={styles.hero}>
         <span className={styles.badge}>Welcome to Shah Insights</span>
         <h1 className={styles.title}>
-          Trusted Source for <span className={styles.gradientText}>Digital Knowledge</span>
+          Your All-in-One <span className={styles.gradientText}>Free Online Tools</span> Platform
         </h1>
         <p className={styles.subtitle}>
-          Hi, I'm <strong>Mubashir Shah</strong>, founder of <strong>Shah Insights</strong>.
+          Built by <strong>Mubashir Shah</strong>, founder of <strong>Shah Insights</strong>.
         </p>
         <p className={styles.subtitle} style={{ fontSize: '1.1rem', maxWidth: '800px', margin: '1.5rem auto 1rem auto', lineHeight: '1.6' }}>
-          I created Shah Insights to help readers stay informed about AI tools, online earning opportunities, mobile apps, technology trends, creator economy updates, and important news stories through simple, practical, and easy-to-understand content.
+          Shah Insights provides 75+ free, browser-based online tools for AI writing, PDF editing, image conversion, developer utilities, SEO optimization, and everyday calculations — all without signup, downloads, or hidden fees.
         </p>
         <p className={styles.subtitle} style={{ fontSize: '1.1rem', maxWidth: '800px', margin: '1rem auto', lineHeight: '1.6' }}>
-          My goal is to make digital knowledge accessible to everyone by publishing useful guides, research-based articles, and timely updates that help readers learn, grow, and make informed decisions in the digital world.
+          Every tool is designed to be fast, private, and mobile-responsive. Most tools process your data entirely in your browser — your files never leave your device.
         </p>
       </section>
 
@@ -26,7 +26,7 @@ export default function AboutPage() {
         <div className={styles.imageWrapper}>
           <img 
             src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?q=80&w=1200" 
-            alt="Digital Growth" 
+            alt="Online Tools Platform" 
             className={styles.image} 
           />
           <div className={styles.imageDecoration}></div>
@@ -35,81 +35,73 @@ export default function AboutPage() {
         <div className={styles.textWrapper}>
           <h2 className={styles.sectionTitle}>🎯 Our Mission</h2>
           <p className={styles.text}>
-            Our mission is to make information simple and accessible for everyone. In 2026, learning new skills, utilizing AI, and earning online should not be complicated.
+            Our mission is to make powerful online tools accessible to everyone — for free. In 2026, you shouldn&apos;t need expensive software subscriptions or technical knowledge to edit a PDF, compress an image, or format your code.
           </p>
           <p className={styles.text}>
-            Whether it’s mastering AI tools, exploring real earning methods, or discovering useful mobile apps — our focus is always on providing content that is easy to follow and genuinely helpful.
+            Whether you&apos;re a student, developer, content creator, or business professional — Shah Insights gives you the tools to get things done quickly, privately, and without barriers.
           </p>
           
           <div className={styles.trustBox}>
-            <h3 className={styles.valueTitle}>✅ Why Trust This Website?</h3>
+            <h3 className={styles.valueTitle}>✅ Why Trust Shah Insights?</h3>
             <ul className={styles.trustList} style={{ listStyle: 'none', padding: 0 }}>
-              <li style={{ marginBottom: '8px' }}>✔️ Content is written in simple and clear language</li>
-              <li style={{ marginBottom: '8px' }}>✔️ Focus on real, tested, and practical information</li>
-              <li style={{ marginBottom: '8px' }}>✔️ No promotion of scams or unrealistic earning claims</li>
-              <li style={{ marginBottom: '8px' }}>✔️ Guides are updated regularly for accuracy</li>
+              <li style={{ marginBottom: '8px' }}>✔️ 75+ tools — all free, no signup required</li>
+              <li style={{ marginBottom: '8px' }}>✔️ Client-side processing — your files stay on your device</li>
+              <li style={{ marginBottom: '8px' }}>✔️ Mobile-responsive — works on any device or browser</li>
+              <li style={{ marginBottom: '8px' }}>✔️ No hidden costs, watermarks, or usage limits</li>
             </ul>
           </div>
         </div>
       </section>
 
-      {/* Focus Categories Section */}
+      {/* Tool Categories Section */}
       <section className={styles.valuesHero}>
-        <h2 className={styles.sectionTitle} style={{ textAlign: 'center', marginBottom: '3rem' }}>🌍 What We Cover</h2>
+        <h2 className={styles.sectionTitle} style={{ textAlign: 'center', marginBottom: '3rem' }}>🛠️ What Tools We Offer</h2>
         <div className={styles.valuesGrid}>
           <div className={styles.valueCard}>
-            <span className={styles.valueIcon}>📈</span>
-            <h3 className={styles.valueTitle}>Online Earning</h3>
-            <p className={styles.valueText}>
-              Real methods, skills, and platforms to help you earn online.
-            </p>
-          </div>
-          
-          <div className={styles.valueCard}>
             <span className={styles.valueIcon}>🤖</span>
-            <h3 className={styles.valueTitle}>AI Tools & Updates</h3>
+            <h3 className={styles.valueTitle}>AI Writing Tools</h3>
             <p className={styles.valueText}>
-              Latest AI tools and guides to improve productivity and skills.
+              Summarize, paraphrase, check grammar, translate, and humanize text using Gemini AI.
             </p>
           </div>
           
           <div className={styles.valueCard}>
-            <span className={styles.valueIcon}>📱</span>
-            <h3 className={styles.valueTitle}>Mobile Apps</h3>
+            <span className={styles.valueIcon}>📄</span>
+            <h3 className={styles.valueTitle}>PDF Tools</h3>
             <p className={styles.valueText}>
-              Useful apps that make daily tasks easier and more efficient.
+              Merge, split, compress, rotate, extract pages, and convert PDFs — all in your browser.
+            </p>
+          </div>
+          
+          <div className={styles.valueCard}>
+            <span className={styles.valueIcon}>🖼️</span>
+            <h3 className={styles.valueTitle}>Image Tools</h3>
+            <p className={styles.valueText}>
+              Compress, resize, crop, convert formats, remove backgrounds, and strip EXIF data.
             </p>
           </div>
 
           <div className={styles.valueCard}>
-            <span className={styles.valueIcon}>📰</span>
-            <h3 className={styles.valueTitle}>Technology News</h3>
+            <span className={styles.valueIcon}>💻</span>
+            <h3 className={styles.valueTitle}>Developer Tools</h3>
             <p className={styles.valueText}>
-              Trending news and updates from the fast-paced tech world.
+              JSON formatter, Base64 encoder, regex tester, code minifiers, color picker, and more.
             </p>
           </div>
 
           <div className={styles.valueCard}>
-            <span className={styles.valueIcon}>🏏</span>
-            <h3 className={styles.valueTitle}>Cricket & Sports</h3>
+            <span className={styles.valueIcon}>📝</span>
+            <h3 className={styles.valueTitle}>Text Tools</h3>
             <p className={styles.valueText}>
-              Latest matches, highlights, team announcements, and schedules.
+              Word counter, case converter, Morse code, speech-to-text, notepad, and text generators.
             </p>
           </div>
 
           <div className={styles.valueCard}>
-            <span className={styles.valueIcon}>🎥</span>
-            <h3 className={styles.valueTitle}>Creator Economy</h3>
+            <span className={styles.valueIcon}>🔍</span>
+            <h3 className={styles.valueTitle}>SEO &amp; Calculators</h3>
             <p className={styles.valueText}>
-              YouTube tips, monetization news, and digital creator guides.
-            </p>
-          </div>
-
-          <div className={styles.valueCard} style={{ gridColumn: 'span 1' }}>
-            <span className={styles.valueIcon}>🌍</span>
-            <h3 className={styles.valueTitle}>Digital Growth</h3>
-            <p className={styles.valueText}>
-              Helpful insights to boost your digital presence and internet trends.
+              Meta tag generators, sitemap builder, keyword tools, EMI, VAT, and unit converters.
             </p>
           </div>
         </div>
@@ -117,32 +109,32 @@ export default function AboutPage() {
 
       {/* Policy & Commitment */}
       <section className={styles.textBlock} style={{ marginTop: '4rem', padding: '3rem', background: 'var(--bg-surface)', borderRadius: '24px', border: '1px solid var(--border-color)' }}>
-        <h2 className={styles.sectionTitle}>📌 Content Policy</h2>
+        <h2 className={styles.sectionTitle}>🔒 Our Privacy Commitment</h2>
         <p className={styles.text}>
-          All content is published for informational purposes only. Readers are advised to verify important information independently, especially related to earnings and tools.
+          Privacy is at the core of Shah Insights. Unlike other tool websites, the vast majority of our tools process your data entirely inside your browser using client-side JavaScript. Your PDFs, images, and text never leave your device.
         </p>
         <p className={styles.text}>
-          We strictly avoid promoting scams, fake earning apps, or misleading content.
+          For AI-powered tools, your text is sent to our secure API for processing and is never stored, logged, or shared.
         </p>
         
-        <h2 className={styles.sectionTitle} style={{ marginTop: '2rem' }}>🤝 Commitment</h2>
+        <h2 className={styles.sectionTitle} style={{ marginTop: '2rem' }}>🤝 Our Commitment</h2>
         <p className={styles.text}>
-          The goal is to build a reliable platform where users can learn and grow in the digital world. Content quality and user experience will continue to improve over time.
+          We are committed to keeping all tools free, fast, and accessible. We continuously add new tools, improve existing ones, and ensure everything works seamlessly across all devices and browsers.
         </p>
       </section>
 
       {/* Contact Section */}
       <section className={styles.ctaSection}>
-        <h2 className={styles.ctaTitle}>📬 Contact</h2>
+        <h2 className={styles.ctaTitle}>📬 Get In Touch</h2>
         <p className={styles.text} style={{ marginBottom: '1.5rem' }}>
-          For any questions, feedback, or collaboration queries:
+          Have a tool request, bug report, or partnership inquiry?
         </p>
         <p className={styles.text} style={{ fontWeight: 700, color: 'var(--primary-color)' }}>
           📧 mubashirshah4112@gmail.com
         </p>
         <div style={{ marginTop: '2rem' }}>
-          <Link href="/" className={styles.ctaButton}>
-            Explore Insights
+          <Link href="/tools" className={styles.ctaButton}>
+            Explore All Tools
           </Link>
         </div>
       </section>

@@ -7,7 +7,7 @@ export default function ContactPage() {
       <header className={styles.header}>
         <h1 className={styles.title}>Contact Us</h1>
         <h2 className={styles.subtitle} style={{ fontSize: '1.5rem', fontWeight: 600, color: 'var(--text-main)', marginTop: '0.5rem' }}>Get In Touch</h2>
-        <p className={styles.subtitle}>Have a question, partnership proposal, or just want to say hi? Feel free to reach out.</p>
+        <p className={styles.subtitle}>Have a tool request, bug report, partnership proposal, or feedback? We&apos;d love to hear from you.</p>
       </header>
 
       <div className={styles.grid}>
@@ -15,7 +15,7 @@ export default function ContactPage() {
           <div className={styles.infoCard}>
             <span className={styles.icon}>✉️ Email</span>
             <div>
-              <p>For inquiries, partnerships, or support:</p>
+              <p>For tool support, bug reports, feature requests, or partnerships:</p>
               <p style={{ marginTop: '0.5rem' }}><strong style={{ color: 'var(--primary-color)', fontSize: '1.1rem' }}>📧 mubashirshah4112@gmail.com</strong></p>
             </div>
           </div>
@@ -24,6 +24,13 @@ export default function ContactPage() {
             <span className={styles.icon}>💬 Quick Response</span>
             <div>
               <p>We usually reply within <strong>24–48 hours</strong>.</p>
+            </div>
+          </div>
+
+          <div className={styles.infoCard} style={{ background: 'var(--bg-surface-hover)', border: '1px solid var(--border-color)' }}>
+            <span className={styles.icon}>🛠️ Tool Requests</span>
+            <div>
+              <p>Want a new tool added to Shah Insights? Send us your idea and we&apos;ll consider building it!</p>
             </div>
           </div>
         </div>
@@ -44,12 +51,12 @@ export default function ContactPage() {
             
             <div className={styles.formGroup}>
               <label htmlFor="subject" className={styles.label}>Subject</label>
-              <input type="text" id="subject" className={styles.input} placeholder="Message Subject" required />
+              <input type="text" id="subject" className={styles.input} placeholder="e.g. Tool Bug Report, Feature Request" required />
             </div>
 
             <div className={styles.formGroup}>
               <label htmlFor="message" className={styles.label}>Message</label>
-              <textarea id="message" rows={6} className={styles.textarea} placeholder="How can we help you?" required></textarea>
+              <textarea id="message" rows={6} className={styles.textarea} placeholder="Describe the issue, request, or feedback..." required></textarea>
             </div>
 
             <button type="submit" className={styles.submitBtn}>Send Message</button>
