@@ -64,10 +64,8 @@ export async function generateMetadata({ params }: ToolPageProps): Promise<Metad
   const tool = getToolBySlug(slug);
   if (!tool) return {};
 
-  const mainKeyword = mainKeywordMap[tool.slug] || `${tool.title} Online Free`;
-  const seoTitle = `${tool.title} – ${mainKeyword} | Shah Insights`;
-  const rawDesc = `Free online ${tool.title.toLowerCase()}. ${tool.description} 100% private and secure browser-based utility. No downloads or signups required.`;
-  const seoDescription = rawDesc.substring(0, 155) + "...";
+  const seoTitle = tool.metaTitle || `${tool.title} – ${mainKeywordMap[tool.slug] || `${tool.title} Online Free`} | Shah Insights`;
+  const seoDescription = tool.metaDescription || (`Free online ${tool.title.toLowerCase()}. ${tool.description} 100% private and secure browser-based utility. No downloads or signups required.`.substring(0, 155) + "...");
 
   return {
     title: seoTitle,

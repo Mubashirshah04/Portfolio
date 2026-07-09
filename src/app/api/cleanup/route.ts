@@ -61,9 +61,22 @@ export async function GET() {
     console.error("Failed to clean up expired shares:", err);
   }
 
+  // 3. Automatically ping Bing with the sitemap for indexing
+  let pingSuccess = false;
+  try {
+    const pingRes = await fetch("https://www.bing.com/ping?sitemap=https://shahinsights.com/sitemap.xml", {
+      method: "GET",
+      cache: "no-store",
+    });
+    pingSuccess = pingRes.ok;
+  } catch (err) {
+    console.error("Failed to ping Bing with sitemap:", err);
+  }
+
   return NextResponse.json({ 
     success: true, 
     deletedCategories: deletedCategoriesCount,
-    deletedShares: deletedSharesCount 
+    deletedShares: deletedSharesCount,
+    pingSitemapToBing: pingSuccess
   });
 }
