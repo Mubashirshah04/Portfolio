@@ -38,6 +38,14 @@ export default function RootLayout({
       className={`${inter.variable} ${jakarta.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        <script
+          src="https://quge5.com/88/tag.min.js"
+          data-zone="263274"
+          async
+          data-cfasync="false"
+        />
+      </head>
       <body suppressHydrationWarning>
         <ThemeProvider>
           <AdminBar />
