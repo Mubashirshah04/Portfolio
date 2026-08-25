@@ -255,10 +255,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
           <ToolWrapper slug={tool.slug} />
         </div>
 
-        {/* AdSense Ready Slot */}
-        <div className="ad-slot" style={{ margin: "2.5rem 0", padding: "1.5rem", background: "var(--gray-50)", border: "1px solid var(--gray-200)", borderRadius: "6px", textAlign: "center", fontSize: "0.85rem", color: "var(--gray-400)" }}>
-          Advertisement - Google AdSense Space
-        </div>
+
 
         {/* 300-500 Word Google-Friendly Introduction */}
         <section className="section" style={{ borderTop: "1px solid var(--gray-200)", marginTop: "2rem", paddingTop: "2.5rem" }}>

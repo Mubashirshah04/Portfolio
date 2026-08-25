@@ -4,7 +4,6 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import styles from "./DownloadPageClient.module.css";
 import { incrementDownloadCount } from "@/app/admin/apps/actions";
-import AdsterraAd from "@/components/AdsterraAd";
 
 interface DownloadPageClientProps {
   appId: string;
@@ -107,26 +106,6 @@ export default function DownloadPageClient({
           <Link href={`/apps/${appSlug}`} className={styles.goBackBtn}>
             &larr; Back to review page
           </Link>
-        </div>
-      </div>
-
-      {/* High-CTR Ad Block Placements */}
-      <div className={styles.adsGrid}>
-        <div className={`${styles.adCard} glass-effect`}>
-          <span className={styles.adLabel}>Advertisement</span>
-          {/* Adsterra/AdSense leaderboard responsive frame */}
-          <div className={styles.adContent}>
-            <AdsterraAd type="leaderboard" />
-          </div>
-        </div>
-
-        <div className={styles.bottomAds}>
-          <div className={`${styles.adCardSquare} glass-effect`}>
-            <span className={styles.adLabel}>Sponsored Link</span>
-            <div className={styles.adContent}>
-              <AdsterraAd type="sidebar" />
-            </div>
-          </div>
         </div>
       </div>
     </div>

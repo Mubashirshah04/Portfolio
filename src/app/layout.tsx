@@ -3,9 +3,9 @@ import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { ThemeProvider } from "../components/ThemeProvider";
 import Navbar from "@/components/Navbar";
 import { Footer } from "../components/Footer";
-import { AdminBar } from "../components/AdminBar";
 import { AnalyticsTracker } from "../components/AnalyticsTracker";
 import "./globals.css";
+import "./portfolio.css";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -20,11 +20,21 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Shah Insights — Free Online AI, PDF, Image & Developer Tools",
+  title: "Mubashir Shah — Full-Stack Developer, AI Engineer & Mobile App Specialist",
   description:
-    "Access a comprehensive suite of free browser-based online tools for AI writing, PDF editing, image optimization, developer utilities, and calculations. 100% private, secure, and free.",
+    "Portfolio of Mubashir Shah — Full-Stack Developer with 22+ production projects. Specializing in Next.js, React, Flutter, AI integrations (Gemini/OpenAI), and geospatial platforms. Available for freelance & hire.",
   keywords:
-    "free online tools, ai tools, pdf tools, image tools, developer tools, browser tools, shah insights, free ai writer, pdf merger, image compressor, online utility tools",
+    "Mubashir Shah, full stack developer, portfolio, Next.js developer, React developer, Flutter developer, AI engineer, freelance developer, hire developer, web developer Pakistan",
+  openGraph: {
+    title: "Mubashir Shah — Full-Stack Developer Portfolio",
+    description: "22+ production projects across web, mobile, AI & geospatial platforms. Available for hire.",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Mubashir Shah — Full-Stack Developer Portfolio",
+    description: "22+ production projects across web, mobile, AI & geospatial platforms.",
+  },
 };
 
 export default function RootLayout({
@@ -38,17 +48,8 @@ export default function RootLayout({
       className={`${inter.variable} ${jakarta.variable}`}
       suppressHydrationWarning
     >
-      <head>
-        <script
-          src="https://quge5.com/88/tag.min.js"
-          data-zone="263274"
-          async
-          data-cfasync="false"
-        />
-      </head>
       <body suppressHydrationWarning>
         <ThemeProvider>
-          <AdminBar />
           <AnalyticsTracker />
           <Navbar />
           <main className="main-content">{children}</main>
