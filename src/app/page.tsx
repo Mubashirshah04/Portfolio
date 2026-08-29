@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { projects } from "@/lib/projects";
@@ -35,28 +35,30 @@ const GithubIcon = ({ size = 18, ...props }: React.SVGProps<SVGSVGElement> & { s
 
 /* ── 3D Interactive Tilt Card ── */
 function TiltCard({ children, className }: { children: React.ReactNode; className?: string }) {
-  const [style, setStyle] = useState<React.CSSProperties>({});
+  const cardRef = useRef<HTMLDivElement>(null);
+
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const el = e.currentTarget;
+    const el = cardRef.current;
+    if (!el) return;
     const rect = el.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
     const rotateX = ((rect.height / 2 - y) / rect.height) * 12;
     const rotateY = ((x - rect.width / 2) / rect.width) * 12;
-    setStyle({
-      transform: `perspective(1200px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02,1.02,1.02)`,
-      transition: "transform 0.08s ease"
-    });
+    el.style.transform = `perspective(1200px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02,1.02,1.02)`;
+    el.style.transition = "transform 0.08s ease";
   };
+
   const handleMouseLeave = () => {
-    setStyle({
-      transform: "perspective(1200px) rotateX(0) rotateY(0) scale3d(1,1,1)",
-      transition: "transform 0.5s cubic-bezier(0.25,1,0.5,1)"
-    });
+    const el = cardRef.current;
+    if (!el) return;
+    el.style.transform = "perspective(1200px) rotateX(0) rotateY(0) scale3d(1,1,1)";
+    el.style.transition = "transform 0.5s cubic-bezier(0.25,1,0.5,1)";
   };
+
   return (
-    <div className={`tilt-wrapper ${className || ""}`}
-      onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave} style={style}>
+    <div className={`tilt-wrapper ${className || ""}`} ref={cardRef}
+      onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave}>
       <div className="tilt-inner">{children}</div>
     </div>
   );
@@ -69,8 +71,14 @@ function useTypingEffect(texts: string[], speed = 80, pause = 2000) {
   const [charIndex, setCharIndex] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
 
+  const textsRef = useRef(texts);
   useEffect(() => {
-    const current = texts[textIndex];
+    textsRef.current = texts;
+  }, [texts]);
+
+  useEffect(() => {
+    const currentTexts = textsRef.current;
+    const current = currentTexts[textIndex] || "";
     const timeout = setTimeout(() => {
       if (!isDeleting) {
         setDisplayed(current.slice(0, charIndex + 1));
@@ -83,14 +91,14 @@ function useTypingEffect(texts: string[], speed = 80, pause = 2000) {
         setDisplayed(current.slice(0, charIndex));
         if (charIndex === 0) {
           setIsDeleting(false);
-          setTextIndex((textIndex + 1) % texts.length);
+          setTextIndex((textIndex + 1) % currentTexts.length);
         } else {
           setCharIndex(charIndex - 1);
         }
       }
     }, isDeleting ? speed / 2 : speed);
     return () => clearTimeout(timeout);
-  }, [charIndex, isDeleting, textIndex, texts, speed, pause]);
+  }, [charIndex, isDeleting, textIndex, speed, pause]);
 
   return displayed;
 }
@@ -198,15 +206,9 @@ export default function PortfolioHome() {
       <div className="portfolio-cybergrid" />
 
       {/* Animated Glow Blobs */}
-      <motion.div className="glow-blob glow-blob--indigo"
-        animate={{ x: [0, 80, -60, 0], y: [0, -90, 70, 0], scale: [1, 1.2, 0.85, 1] }}
-        transition={{ duration: 25, repeat: Infinity, ease: "easeInOut" }} />
-      <motion.div className="glow-blob glow-blob--violet"
-        animate={{ x: [0, -70, 90, 0], y: [0, 80, -100, 0], scale: [1, 0.8, 1.15, 1] }}
-        transition={{ duration: 30, repeat: Infinity, ease: "easeInOut" }} />
-      <motion.div className="glow-blob glow-blob--cyan"
-        animate={{ x: [0, 50, -60, 0], y: [0, 60, 50, 0], scale: [1, 1.1, 0.9, 1] }}
-        transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }} />
+      <div className="glow-blob glow-blob--indigo" />
+      <div className="glow-blob glow-blob--violet" />
+      <div className="glow-blob glow-blob--cyan" />
 
       <div className="portfolio-container">
 
