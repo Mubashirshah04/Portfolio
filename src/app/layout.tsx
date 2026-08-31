@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import Script from "next/script";
 import { ThemeProvider } from "../components/ThemeProvider";
 import Navbar from "@/components/Navbar";
 import { Footer } from "../components/Footer";
@@ -55,6 +56,11 @@ export default function RootLayout({
           <main className="main-content">{children}</main>
           <Footer />
         </ThemeProvider>
+        <Script
+          src="https://cdn.zanderio.ai/widget/loader.js"
+          data-id="wdg_zQZ0x5VS1HIaVsuKgoFP7prO"
+          strategy="afterInteractive"
+        />
       </body>
     </html>
   );
